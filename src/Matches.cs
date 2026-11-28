@@ -1,4 +1,4 @@
-﻿// Hallow Overlay - match summaries: what each game session looked like (FPS, ping, loss, stalls, servers, temperatures, load),
+// Hallow Overlay - match summaries: what each game session looked like (FPS, ping, loss, stalls, servers, temperatures, load),
 // kept in %APPDATA%\HallowOverlay\matches.json (newest first, at most 500), plus the Match history window.
 using System;
 using System.Collections.Generic;
@@ -159,22 +159,24 @@ namespace HallowOverlay
             Title = "Match history - Hallow Overlay"; Width = 900; Height = 620; MinWidth = 720; MinHeight = 420;
             Background = (Brush)FindResource("Bg"); Foreground = (Brush)FindResource("Text"); FontFamily = new FontFamily("Segoe UI"); FontSize = 12.5;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            var dock = new DockPanel { Margin = new Thickness(22, 16, 22, 18) };
-            var top = new DockPanel { Margin = new Thickness(0, 0, 0, 12) }; DockPanel.SetDock(top, Dock.Top);
-            top.Children.Add(new TextBlock { Text = "Match history", FontSize = 20, FontWeight = FontWeights.Bold, Foreground = Accent.Ink(), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 18, 0) });
+            // 1.25 (Hallow Hub look): a top bar with the title, MATCHES / SERVERS as text tabs and the game filter; rows without lines
+            var dock = new DockPanel();
+            var bar = new Border { BorderBrush = B("#2A2333"), BorderThickness = new Thickness(0, 0, 0, 1) }; DockPanel.SetDock(bar, Dock.Top);
+            var top = new DockPanel { Margin = new Thickness(20, 0, 16, 0) }; bar.Child = top;
+            top.Children.Add(new TextBlock { Text = "Match history", FontSize = 16, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) });
             DockPanel.SetDock(top.Children[0], Dock.Left);
-            var chips = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            cm = new ToggleButton { Content = "Matches", Style = (Style)FindResource("Chip"), Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(0, 0, 6, 0), IsChecked = true };
-            cs = new ToggleButton { Content = "Servers", Style = (Style)FindResource("Chip"), Padding = new Thickness(12, 5, 12, 5), IsChecked = false };
+            var chips = new StackPanel { Orientation = Orientation.Horizontal };
+            cm = new ToggleButton { Content = "MATCHES", Style = (Style)FindResource("Tab"), IsChecked = true };
+            cs = new ToggleButton { Content = "SERVERS", Style = (Style)FindResource("Tab"), IsChecked = false };
             cm.Click += (s, e) => { serversView = false; cm.IsChecked = true; cs.IsChecked = false; Show2(); };
             cs.Click += (s, e) => { serversView = true; cs.IsChecked = true; cm.IsChecked = false; Show2(); };
-            chips.Children.Add(cm); chips.Children.Add(cs); top.Children.Add(chips);
-            games = new ComboBox { Style = (Style)FindResource("Combo"), Width = 220, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+            chips.Children.Add(cm); chips.Children.Add(cs);
+            games = new ComboBox { Style = (Style)FindResource("Combo"), Width = 200, VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(games, Dock.Right);
             games.Items.Add("All games"); foreach (var g in all.Select(m => m.Game).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(g => g, StringComparer.OrdinalIgnoreCase)) games.Items.Add(g);
             games.SelectedIndex = 0; games.SelectionChanged += (s, e) => { filter = games.SelectedIndex <= 0 ? null : games.SelectedItem as string; picked = null; Show2(); };
-            top.Children.Add(games);
-            dock.Children.Add(top);
-            body = new Border(); dock.Children.Add(body);
+            top.Children.Add(games); top.Children.Add(chips);
+            dock.Children.Add(bar);
+            body = new Border { Margin = new Thickness(20, 16, 20, 16) }; dock.Children.Add(body);
             Content = dock;
             Show2();
         }
@@ -193,12 +195,14 @@ namespace HallowOverlay
         FrameworkElement MatchesView(List<GameMatch> list)
         {
             if (picked == null || !list.Contains(picked)) picked = list[0];
-            var g = new Grid(); g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(340) }); g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            var g = new Grid(); g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(320) }); g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             var items = new StackPanel();
             foreach (var m in list)
             {
                 var mm = m; bool sel = m == picked;
-                var b = new Border { Background = sel ? B("#2E2440") : B("#1C1724"), BorderBrush = sel ? (Brush)Accent.Ink() : B("#2C2536"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 7, 12, 7), Margin = new Thickness(0, 0, 8, 6), Cursor = Cursors.Hand };
+                // the picked one: a raised fill with a short accent bar on its left; the others get a soft fill under the mouse
+                var b = new Border { Background = sel ? (Brush)FindResource("PanelHi") : Brushes.Transparent, BorderBrush = sel ? (Brush)Accent.Ink() : Brushes.Transparent, BorderThickness = new Thickness(3, 0, 0, 0), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 12, 4), Cursor = Cursors.Hand };
+                if (!sel) { b.MouseEnter += (s, e) => b.Background = (Brush)FindResource("Panel"); b.MouseLeave += (s, e) => b.Background = Brushes.Transparent; }
                 var sp = new StackPanel();
                 var head = new DockPanel();
                 var when = new TextBlock { Text = m.End.ToString("ddd d MMM, HH:mm", CultureInfo.CurrentCulture), Foreground = (Brush)FindResource("Muted"), FontSize = 11.5 }; DockPanel.SetDock(when, Dock.Right); head.Children.Add(when);
@@ -210,20 +214,20 @@ namespace HallowOverlay
                 items.Children.Add(b);
             }
             var left = new ScrollViewer { Content = items, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }; g.Children.Add(left);
-            var right = new ScrollViewer { Content = Details(picked), VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(12, 0, 0, 0) }; Grid.SetColumn(right, 1); g.Children.Add(right);
+            var right = new ScrollViewer { Content = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(18, 14, 18, 12), Child = Details(picked) }, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(8, 0, 0, 0) }; Grid.SetColumn(right, 1); g.Children.Add(right);
             return g;
         }
 
         FrameworkElement Details(GameMatch m)
         {
             var sp = new StackPanel();
-            sp.Children.Add(new TextBlock { Text = m.Game, FontSize = 18, FontWeight = FontWeights.Bold });
+            sp.Children.Add(new TextBlock { Text = m.Game, FontSize = 18, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
             sp.Children.Add(new TextBlock { Text = m.Start.ToString("dddd d MMMM yyyy, HH:mm", CultureInfo.CurrentCulture) + " - " + m.End.ToString("HH:mm", CultureInfo.CurrentCulture) + "  (" + GameMatch.Length(m.Minutes) + ")", Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(0, 2, 0, 12) });
             Action<string, string> row = (k, v) =>
             {
                 if (v == null) return;
                 var d = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
-                var kt = new TextBlock { Text = k, Width = 150, Foreground = (Brush)FindResource("Muted") }; DockPanel.SetDock(kt, Dock.Left); d.Children.Add(kt);
+                var kt = new TextBlock { Text = k, Width = 140, Foreground = (Brush)FindResource("Muted") }; DockPanel.SetDock(kt, Dock.Left); d.Children.Add(kt);
                 d.Children.Add(new TextBlock { Text = v, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap }); sp.Children.Add(d);
             };
             Func<double, string, string> n = (v, unit) => v >= 0 ? v.ToString("0") + unit : null;
@@ -238,7 +242,7 @@ namespace HallowOverlay
             row("VRAM", m.VramPeakGB >= 0 ? m.VramPeakGB.ToString("0.0") + " GB at most" : null);
             if (m.Servers.Count > 0)
             {
-                sp.Children.Add(new TextBlock { Text = "Servers", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 6) });
+                sp.Children.Add(new TextBlock { Text = "SERVERS", FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(0, 12, 0, 8) });
                 foreach (var u in m.Servers)
                     row(u.Label(hideIp), GameMatch.Length(u.Seconds / 60) + (u.PingAvg >= 0 ? ",  " + u.PingAvg.ToString("0") + " ms" : "") + ",  " + u.Stalls + (u.Stalls == 1 ? " stall" : " stalls"));
             }
@@ -255,7 +259,7 @@ namespace HallowOverlay
             var sp = new StackPanel();
             if (rows.Count == 0) { sp.Children.Add(new TextBlock { Text = "No servers recorded yet (the Game server stat finds them while you play).", Foreground = (Brush)FindResource("Muted") }); return sp; }
             var g = new Grid(); foreach (var w in new[] { 200.0, 100, 120, 120, 100 }) g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(w) });
-            Action<int, int, string, bool> cell = (r, c, t, head) => { var tb = new TextBlock { Text = t, Margin = new Thickness(0, 4, 0, 4), FontWeight = head ? FontWeights.SemiBold : FontWeights.Normal, Foreground = head ? (Brush)FindResource("Muted") : (Brush)FindResource("Text") }; Grid.SetRow(tb, r); Grid.SetColumn(tb, c); g.Children.Add(tb); };
+            Action<int, int, string, bool> cell = (r, c, t, head) => { var tb = new TextBlock { Text = head ? t.ToUpperInvariant() : t, FontSize = head ? 11 : 12.5, Margin = new Thickness(0, head ? 0 : 6, 0, 6), FontWeight = head ? FontWeights.SemiBold : FontWeights.Normal, Foreground = head ? (Brush)FindResource("Muted") : (Brush)FindResource("Text") }; Grid.SetRow(tb, r); Grid.SetColumn(tb, c); g.Children.Add(tb); };
             g.RowDefinitions.Add(new RowDefinition());
             cell(0, 0, "Region", true); cell(0, 1, "Matches", true); cell(0, 2, "Time", true); cell(0, 3, "Average ping", true); cell(0, 4, "Stalls", true);
             int i = 1;
@@ -265,7 +269,7 @@ namespace HallowOverlay
                 cell(i, 0, ServerNames.Named(r.Label), false); cell(i, 1, r.Matches.ToString(), false); cell(i, 2, GameMatch.Length(r.Secs / 60), false);
                 cell(i, 3, r.Ping >= 0 ? r.Ping.ToString("0") + " ms" : "-", false); cell(i, 4, r.Stalls.ToString(), false); i++;
             }
-            sp.Children.Add(g);
+            sp.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(18, 14, 18, 10), Child = g, HorizontalAlignment = HorizontalAlignment.Left });
             sp.Children.Add(new TextBlock { Text = "Regions come from the servers' names. Games that use a relay network (Valve's SDR, for example) show the relay's region.", Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 14, 0, 0) });
             return new ScrollViewer { Content = sp, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         }

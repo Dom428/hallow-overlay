@@ -1,4 +1,4 @@
-﻿// Hallow Overlay - the layout editor: order of the stats, your own labels, a colour per stat, text or text + a small graph,
+// Hallow Overlay - the layout editor: order of the stats, your own labels, a colour per stat, text or text + a small graph,
 // and the text size. Stored with the look (so a game with its own look has its own layout).
 using System;
 using System.Collections.Generic;
@@ -103,25 +103,27 @@ namespace HallowOverlay
             Title = "Layout - Hallow Overlay"; Width = 720; Height = 720; MinWidth = 640; MinHeight = 400;
             Background = (Brush)FindResource("Bg"); Foreground = (Brush)FindResource("Text"); FontFamily = new FontFamily("Segoe UI"); FontSize = 12.5;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            var dock = new DockPanel { Margin = new Thickness(22, 16, 22, 18) };
+            // 1.25 (Hallow Hub look): a calm header, the text size as quiet chips, and the stats as rows on one card - no lines, a soft
+            // fill under the mouse
+            var dock = new DockPanel { Margin = new Thickness(24, 20, 24, 20) };
             var head = new StackPanel(); DockPanel.SetDock(head, Dock.Top);
-            head.Children.Add(new TextBlock { Text = "Layout", FontSize = 20, FontWeight = FontWeights.Bold, Foreground = Accent.Ink() });
-            head.Children.Add(new TextBlock { Text = "For " + forWhat + ". Order, your own label, a colour, and text or text + a small graph of the last minute. Which stats show is set in the settings window; warnings stay amber and red.", Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 10) });
-            var ts = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 10) };
-            ts.Children.Add(new TextBlock { Text = "Text size", FontWeight = FontWeights.SemiBold, Width = 90, VerticalAlignment = VerticalAlignment.Center });
+            head.Children.Add(new TextBlock { Text = "Layout", FontSize = 20, FontWeight = FontWeights.SemiBold });
+            head.Children.Add(new TextBlock { Text = "For " + forWhat + ". Order, your own label, a colour, and text or text + a small graph of the last minute. Which stats show is set in the settings window; warnings stay amber and red.", Foreground = (Brush)FindResource("Muted"), FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 16) });
+            var ts = new WrapPanel { Margin = new Thickness(0, 0, 0, 16) };
+            ts.Children.Add(new TextBlock { Text = "Text size", Width = 90, VerticalAlignment = VerticalAlignment.Center });
             foreach (var o in new[] { Tuple.Create("s", "Small"), Tuple.Create("m", "Normal"), Tuple.Create("l", "Large"), Tuple.Create("xl", "Extra large") })
             {
                 var key = o.Item1; var c = new ToggleButton { Content = o.Item2, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(12, 5, 12, 5), IsChecked = (look.TextSize ?? "m") == key };
                 c.Click += (s, e) => { look.TextSize = key; foreach (ToggleButton x in ts.Children.OfType<ToggleButton>()) x.IsChecked = x == c; changed(); };
                 ts.Children.Add(c);
             }
-            var reset = new Button { Content = "Reset layout", Style = (Style)FindResource("Btn"), Margin = new Thickness(18, 0, 0, 0) };
+            var reset = new Button { Content = "Reset layout", Style = (Style)FindResource("Ghost"), Margin = new Thickness(12, 0, 0, 0) };
             reset.Click += (s, e) => { look.Styles = null; look.TextSize = "m"; foreach (ToggleButton x in ts.Children.OfType<ToggleButton>()) x.IsChecked = (string)x.Content == "Normal"; Fill(); changed(); };
             ts.Children.Add(reset);
             head.Children.Add(ts);
             dock.Children.Add(head);
             rows = new StackPanel();
-            dock.Children.Add(new ScrollViewer { Content = rows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+            dock.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(6), Child = new ScrollViewer { Content = rows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
             Content = dock;
             Fill();
         }
@@ -133,13 +135,14 @@ namespace HallowOverlay
             for (int i = 0; i < l.Count; i++)
             {
                 var st = l[i]; var info = Stats.All.First(a => a.Item1 == st.Id); int idx = i;
-                var row = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
-                var box = new Border { Background = B("#1C1724"), BorderBrush = B("#2C2536"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(8, 5, 10, 5), Child = row };
-                Func<string, bool, Button> arrow = (t, en) => new Button { Content = t, Style = (Style)FindResource("Btn"), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 4, 0), IsEnabled = en, FontSize = 11 };
+                var row = new DockPanel();
+                var box = new Border { Background = Brushes.Transparent, CornerRadius = new CornerRadius(8), Padding = new Thickness(6, 5, 10, 5), Child = row, MinHeight = 42 };
+                box.MouseEnter += (s, e) => box.Background = (Brush)FindResource("PanelHi"); box.MouseLeave += (s, e) => box.Background = Brushes.Transparent;
+                Func<string, bool, Button> arrow = (t, en) => new Button { Content = t, Style = (Style)FindResource("Ghost"), Width = 28, Height = 28, Padding = new Thickness(0), Margin = new Thickness(0, 0, 2, 0), IsEnabled = en, FontSize = 10, VerticalAlignment = VerticalAlignment.Center, ToolTip = t == "▲" ? "Move up" : "Move down" };
                 var up = arrow("▲", i > 0); var dn = arrow("▼", i < l.Count - 1);
                 up.Click += (s, e) => Move(l, idx, -1); dn.Click += (s, e) => Move(l, idx, 1);
                 DockPanel.SetDock(up, Dock.Left); DockPanel.SetDock(dn, Dock.Left); row.Children.Add(up); row.Children.Add(dn);
-                var name = new TextBlock { Text = info.Item2, Width = 130, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) }; DockPanel.SetDock(name, Dock.Left); row.Children.Add(name);
+                var name = new TextBlock { Text = info.Item2, Width = 130, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis }; DockPanel.SetDock(name, Dock.Left); row.Children.Add(name);
                 var label = new TextBox { Style = (Style)FindResource("Field"), Width = 110, Text = st.Label ?? "", ToolTip = "Your own label (empty = the normal one)", VerticalAlignment = VerticalAlignment.Center };
                 label.TextChanged += (s, e) => { st.Label = label.Text.Length == 0 ? null : label.Text.Substring(0, Math.Min(16, label.Text.Length)); Save(l); };
                 DockPanel.SetDock(label, Dock.Left); row.Children.Add(label);
@@ -149,7 +152,7 @@ namespace HallowOverlay
                     var cc = col; bool on = st.Color == cc;
                     var dot = new Border { Width = 18, Height = 18, CornerRadius = new CornerRadius(9), Margin = new Thickness(0, 0, 5, 0), Cursor = Cursors.Hand, ToolTip = cc == null ? "Normal colour" : cc,
                         Background = cc == null ? (Brush)B("#3A3248") : new SolidColorBrush(Look.C(cc)),   // the panel's real colour, in light mode too
-                        BorderThickness = new Thickness(on ? 2 : 1), BorderBrush = on ? Accent.Ink() : B("#55496A") };
+                        BorderThickness = new Thickness(on ? 2 : 1), BorderBrush = on ? (Brush)FindResource("Text") : B("#3A3248") };   // 1.25: the picked one gets a ring in the text colour
                     if (cc == null) dot.Child = new TextBlock { Text = "A", FontSize = 10, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Foreground = B("#ECE8F4") };
                     dot.MouseLeftButtonUp += (s, e) => { st.Color = cc; Save(l); Fill(); };
                     sw.Children.Add(dot);

@@ -27,6 +27,7 @@ namespace HallowOverlay
             { "#CDCAD6", "#FFFFFF" },     // switch knob (off)
             { "#6ED28C", Look.LGreen },   // switch track (on)
             { "#ECE8F4", Look.LText },    // text
+            { "#CFC8DC", "#423B50" },     // 1.25: soft text (ghost buttons, pills) - Hallow Hub's value
             { "#8F88A0", Look.LMuted },   // muted text
             { "#A98BE0", Look.LLilac },   // lilac
             { "#C8414B", "#F8DADD" },     // muted (red) toggle: a pale red with dark text
@@ -49,6 +50,7 @@ namespace HallowOverlay
                 var ink = Look.TextAccent(accent);
                 xaml = xaml.Replace("<Setter Property=\"CaretBrush\" Value=\"#F07820\"/>", "<Setter Property=\"CaretBrush\" Value=\"" + ink + "\"/>")
                            .Replace("Property=\"BorderBrush\" Value=\"#F07820\"/>", "Property=\"BorderBrush\" Value=\"" + ink + "\"/>")   // focus line
+                           .Replace("<Setter TargetName=\"u\" Property=\"Background\" Value=\"#F07820\"/>", "<Setter TargetName=\"u\" Property=\"Background\" Value=\"" + ink + "\"/>")   // 1.25: the tab underline
                            .Replace("<Border x:Name=\"hl\" Background=\"#FFFFFF\"", "<Border x:Name=\"hl\" Background=\"#1E1A26\"")          // hover: darken, not lighten
                            .Replace("Fill=\"#ECE8F4\" Stroke=\"#16121C\" StrokeThickness=\"3\"", "Fill=\"#FFFFFF\" Stroke=\"#8A80A0\" StrokeThickness=\"1.5\"")      // fader knob
                            .Replace("<Setter TargetName=\"k\" Property=\"Fill\" Value=\"#FFFFFF\"/>", "<Setter TargetName=\"k\" Property=\"Fill\" Value=\"#EEEAF5\"/>");

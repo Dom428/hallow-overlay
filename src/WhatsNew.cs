@@ -1,4 +1,4 @@
-﻿// Hallow Overlay - "What's new": shown once after an update, with the versions you skipped.
+// Hallow Overlay - "What's new": shown once after an update, with the versions you skipped.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -13,6 +13,7 @@ namespace HallowOverlay
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("1.25", new[] { "A cleaner, calmer look matching Hallow Hub: the settings sit in tabs (Panel, Stats, Hotkeys), Overlay's own options are under the gear, and match history, benchmarks, logs and updates are in the \u22ef menu", "Quieter buttons and choices, cards instead of lines, slim scroll bars, and the stats to show grouped into Performance, Network and Session - in light and dark", "The in-game panel keeps its dark see-through backdrop (readable over any game), with a softer edge" }),
             Tuple.Create("1.24", new[] { "Frame-time graph: a dashed amber line shows your 1% low, with the number next to it (Show > Frame-time graph)", "Gear battery chips sit together as small pills - amber or red when low, a plug when a device is on its cable, ~ when Gear estimated the level", "\"Ad muted\" in now playing while Hallow Mixer mutes a Spotify ad, and \"Replay saved\" from Hallow Clips" }),
             Tuple.Create("1.23.1", new[] { "Percentages read 45% instead of 45 %" }),
             Tuple.Create("1.23", new[] { "Gear battery chips: Bluetooth earbuds and controllers have their own icons now (they showed a plain battery)" }),
@@ -58,21 +59,21 @@ namespace HallowOverlay
             Title = "What's new in Hallow Overlay"; Width = 560; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
             Background = (Brush)FindResource("Bg"); Foreground = (Brush)FindResource("Text");
             FontFamily = new FontFamily("Segoe UI"); FontSize = 12.5; WindowStartupLocation = WindowStartupLocation.CenterOwner; Look.Track(this);
-            var sp = new StackPanel { Margin = new Thickness(26, 20, 26, 20) };
-            sp.Children.Add(new TextBlock { Text = "What's new in Hallow Overlay " + Program.Version, FontSize = 20, FontWeight = FontWeights.Bold, Foreground = Accent.Ink(), Margin = new Thickness(0, 0, 0, 12) });
+            var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
+            sp.Children.Add(new TextBlock { Text = "What's new in Hallow Overlay " + Program.Version, FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 14), TextWrapping = TextWrapping.Wrap });
             foreach (var v in items)
             {
-                sp.Children.Add(new TextBlock { Text = v.Item1, FontWeight = FontWeights.Bold, Foreground = B("#A98BE0"), Margin = new Thickness(0, 6, 0, 3) });
+                sp.Children.Add(new TextBlock { Text = "VERSION " + v.Item1, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(0, 8, 0, 6) });
                 foreach (var line in v.Item2)
                 {
                     var d = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
-                    var dot = new TextBlock { Text = "•", Foreground = Accent.Ink(), Width = 16, FontWeight = FontWeights.Bold }; DockPanel.SetDock(dot, Dock.Left);
+                    var dot = new TextBlock { Text = "•", Foreground = (Brush)FindResource("Muted"), Width = 16, FontWeight = FontWeights.Bold }; DockPanel.SetDock(dot, Dock.Left);
                     d.Children.Add(dot); d.Children.Add(new TextBlock { Text = line, TextWrapping = TextWrapping.Wrap });
                     sp.Children.Add(d);
                 }
             }
             var foot = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
-            var all = new Button { Content = "All release notes", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0) };
+            var all = new Button { Content = "All release notes", Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 8, 0) };
             all.Click += (s, e) => { try { Process.Start(new ProcessStartInfo("https://github.com/Dom428/hallow-overlay/releases") { UseShellExecute = true }); } catch { } };
             var ok = new Button { Content = "Got it", Style = (Style)FindResource("Accent"), MinWidth = 90 };
             ok.Click += (s, e) => Close();

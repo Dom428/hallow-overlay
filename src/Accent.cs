@@ -1,4 +1,4 @@
-﻿// Hallow Overlay - the Hallow accent colour (picked in Hallow Toolkit, %APPDATA%\Hallow\theme.json) and crash reports kept on this PC.
+// Hallow Overlay - the Hallow accent colour (picked in Hallow Toolkit, %APPDATA%\Hallow\theme.json) and crash reports kept on this PC.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -172,12 +172,12 @@ namespace HallowOverlay
             Background = (Brush)FindResource("Bg"); Foreground = (Brush)FindResource("Text"); FontFamily = new FontFamily("Segoe UI"); FontSize = 12.5;
             WindowStartupLocation = WindowStartupLocation.CenterScreen; ShowActivated = false; Look.Track(this);
             var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 18) };
-            sp.Children.Add(new TextBlock { Text = "Hallow Overlay closed unexpectedly last time", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = Accent.Ink(), TextWrapping = TextWrapping.Wrap });
+            sp.Children.Add(new TextBlock { Text = "Hallow Overlay closed unexpectedly last time", FontSize = 16, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
             sp.Children.Add(new TextBlock { Text = "A crash report was saved on this PC (" + Path.GetFileName(file) + "). It only holds the error, and nothing is sent anywhere.", TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(0, 8, 0, 16) });
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-            var show = new Button { Content = "Show details", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0) };
+            var show = new Button { Content = "Show details", Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 4, 0) };
             show.Click += (s, e) => { try { Process.Start("notepad.exe", "\"" + file + "\""); } catch { } };
-            var open = new Button { Content = "Open folder", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0) };
+            var open = new Button { Content = "Open folder", Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 8, 0) };
             open.Click += (s, e) => { try { Process.Start("explorer.exe", "/select,\"" + file + "\""); } catch { } };
             var ok = new Button { Content = "OK", Style = (Style)FindResource("Accent"), MinWidth = 80 }; ok.Click += (s, e) => Close();
             row.Children.Add(show); row.Children.Add(open); row.Children.Add(ok); sp.Children.Add(row);

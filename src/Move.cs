@@ -1,4 +1,4 @@
-﻿// Hallow Overlay - the panel's own window: click-through, never takes focus, never in the taskbar or Alt+Tab, placed on the
+// Hallow Overlay - the panel's own window: click-through, never takes focus, never in the taskbar or Alt+Tab, placed on the
 // screen and spot from the settings (1.15). "Move it" mode makes it draggable for a while: an outline, snapping to the 9 spots,
 // the screen's edges and centre lines (hold Shift or Alt to place freely), arrow keys nudge, Enter / Esc / Done end it.
 // Leaving move mode (also on focus loss and after 2 minutes without a drag or key) always makes it click-through again.
@@ -303,13 +303,14 @@ namespace HallowOverlay
             doneBtn = new Button { Cursor = Cursors.Hand, Content = "Done", MinWidth = 70, Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(12, 4, 12, 4) };
             var st = Application.Current == null ? null : Application.Current.TryFindResource("Accent") as Style; if (st != null) doneBtn.Style = st;
             doneBtn.Click += (s, e) => done(); DockPanel.SetDock(doneBtn, Dock.Right); dp.Children.Add(doneBtn);
-            var ic = Icons.Make("expand", 16, acc); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(ic, Dock.Left); dp.Children.Add(ic);
+            var ic = Icons.Make("expand", 16, new SolidColorBrush(Color.FromRgb(0xB8, 0xB0, 0xC8))); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(ic, Dock.Left); dp.Children.Add(ic);
             var tx = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            tx.Children.Add(new TextBlock { Text = "Drag me - Enter/Esc or click Done", FontWeight = FontWeights.Bold, FontSize = 13, Foreground = Brushes.White });
+            tx.Children.Add(new TextBlock { Text = "Drag me - Enter/Esc or click Done", FontWeight = FontWeights.SemiBold, FontSize = 13, Foreground = Brushes.White });
             tx.Children.Add(new TextBlock { Text = "Snaps to the 9 spots, the edges and the centre lines (hold Shift or Alt to place freely). Arrow keys: 1 px, Shift: 10 px.", FontSize = 11, Foreground = new SolidColorBrush(Color.FromRgb(0xB8, 0xB0, 0xC8)), TextWrapping = TextWrapping.Wrap, MaxWidth = 330 });
-            guide = new TextBlock { FontSize = 11, Foreground = acc, Margin = new Thickness(0, 2, 0, 0) }; tx.Children.Add(guide);
+            guide = new TextBlock { FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0xCF, 0xC8, 0xDC)), Margin = new Thickness(0, 3, 0, 0) }; tx.Children.Add(guide);
             dp.Children.Add(tx);
-            return new Border { Background = new SolidColorBrush(Color.FromArgb(240, 0x24, 0x1E, 0x2E)), BorderBrush = acc, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8, 12, 8), Child = dp };
+            // 1.25: a calm dark card (it stays dark and nearly solid over any game) - a faint edge instead of an accent frame; the accent is Done
+            return new Border { Background = new SolidColorBrush(Color.FromArgb(240, 0x24, 0x1E, 0x2E)), BorderBrush = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 12, 10), Child = dp };
         }
         public void SetGuide(string g) { guide.Text = string.IsNullOrEmpty(g) ? "" : "Snapped: " + g; guide.Visibility = string.IsNullOrEmpty(g) ? Visibility.Collapsed : Visibility.Visible; }
         public Rect WindowRect() { OverlayWindow.RECT r; if (hwnd == IntPtr.Zero || !GetWindowRect(hwnd, out r)) return Rect.Empty; return new Rect(r.left, r.top, r.right - r.left, r.bottom - r.top); }

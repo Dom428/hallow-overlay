@@ -1,4 +1,4 @@
-﻿// Hallow Overlay - a small see-through panel over your game: CPU, GPU, temperature, RAM, ping, session time,
+// Hallow Overlay - a small see-through panel over your game: CPU, GPU, temperature, RAM, ping, session time,
 // and a warning when your mic is muted (Hallow Mixer). Its own window - nothing is injected into the game.
 using System;
 using System.Collections.Generic;
@@ -22,14 +22,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Overlay")]
 [assembly: AssemblyProduct("Hallow Overlay")]
 [assembly: AssemblyDescription("A see-through stats panel over your games")]
-[assembly: AssemblyVersion("1.24.0.0")]
-[assembly: AssemblyFileVersion("1.24.0.0")]
+[assembly: AssemblyVersion("1.25.0.0")]
+[assembly: AssemblyFileVersion("1.25.0.0")]
 
 namespace HallowOverlay
 {
     public static class Program
     {
-        public const string Version = "1.24";
+        public const string Version = "1.25";
         [DllImport("kernel32.dll")] static extern bool AttachConsole(int pid);
         [DllImport("kernel32.dll")] static extern IntPtr GetStdHandle(int n);
         [STAThread]
@@ -238,7 +238,7 @@ namespace HallowOverlay
             foreach (var i in items.OrderBy(z => z.Key == "bench" ? -1 : z.Key == "gear" ? 1000 : z.Key == "gearalert" ? 1001 : order.IndexOf(z.Key))) list.Children.Add(i.Value);            var outer = new StackPanel { Orientation = s.Row ? Orientation.Horizontal : Orientation.Vertical };
             if (!string.IsNullOrEmpty(msg))
             {
-                var mb = new Border { Background = B(strong ? "#F07820" : "#7A4FD0"), CornerRadius = new CornerRadius(8 * k), Padding = new Thickness(10 * k, 4 * k, 10 * k, 4 * k), Margin = s.Row ? new Thickness(0, 0, 10 * k, 0) : new Thickness(0, 0, 0, 6 * k) };
+                var mb = new Border { Background = B(strong ? "#F07820" : "#7A4FD0"), CornerRadius = new CornerRadius(6 * k), Padding = new Thickness(10 * k, 4 * k, 10 * k, 4 * k), Margin = s.Row ? new Thickness(0, 0, 10 * k, 0) : new Thickness(0, 0, 0, 6 * k) };
                 var mp = new StackPanel { Orientation = Orientation.Horizontal };
                 var mi = Icons.Make(strong ? "bell" : "circle-check", (strong ? 14 : 13) * k, Brushes.White); mi.Margin = new Thickness(0, 0, 7 * k, 0); mi.VerticalAlignment = VerticalAlignment.Center; mp.Children.Add(mi);
                 mp.Children.Add(new TextBlock { Text = msg.Length > 80 ? msg.Substring(0, 79) + "…" : msg, FontSize = (strong ? 14 : 13) * k, FontWeight = FontWeights.Bold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center });
@@ -246,7 +246,7 @@ namespace HallowOverlay
             }
             if (s.MicWarn && x.MicMuted)
             {
-                var warn = new Border { Background = B("#E0424C"), CornerRadius = new CornerRadius(8 * k), Padding = new Thickness(10 * k, 4 * k, 10 * k, 4 * k), Margin = s.Row ? new Thickness(0, 0, 10 * k, 0) : new Thickness(0, 0, 0, 6 * k) };
+                var warn = new Border { Background = B("#E0424C"), CornerRadius = new CornerRadius(6 * k), Padding = new Thickness(10 * k, 4 * k, 10 * k, 4 * k), Margin = s.Row ? new Thickness(0, 0, 10 * k, 0) : new Thickness(0, 0, 0, 6 * k) };
                 var wp = new StackPanel { Orientation = Orientation.Horizontal };
                 var mi = Icons.Make("microphone-slash", 13 * k, Brushes.White); mi.Margin = new Thickness(0, 0, 7 * k, 0); wp.Children.Add(mi);
                 wp.Children.Add(new TextBlock { Text = "MIC MUTED", FontSize = 13 * k, FontWeight = FontWeights.Bold, Foreground = Brushes.White });
@@ -255,8 +255,9 @@ namespace HallowOverlay
             if (items.Count > 0) outer.Children.Add(list);
             if (outer.Children.Count == 0) return new Border();
             var a = (byte)(Math.Max(0.2, Math.Min(1, s.Opacity)) * 255);
-            return new Border { Background = new SolidColorBrush(Color.FromArgb(a, 0x16, 0x12, 0x1C)), BorderBrush = new SolidColorBrush(Color.FromArgb((byte)(a / 3), 255, 255, 255)), BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(10 * k), Padding = new Thickness(12 * k, 7 * k, 0, 7 * k), Child = new Border { Padding = new Thickness(0, 0, s.Row ? 0 : 12 * k, 0), Child = outer } };
+            // 1.25: the same dark backdrop (readable over any game, never fully clear) with a fainter edge instead of a frame
+            return new Border { Background = new SolidColorBrush(Color.FromArgb(a, 0x16, 0x12, 0x1C)), BorderBrush = new SolidColorBrush(Color.FromArgb((byte)(a / 5), 255, 255, 255)), BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(10 * k), Padding = new Thickness(12 * k, 8 * k, 0, 8 * k), Child = new Border { Padding = new Thickness(0, 0, s.Row ? 0 : 12 * k, 0), Child = outer } };
         }
     }
 
@@ -334,8 +335,8 @@ namespace HallowOverlay
             if (hex == Accent.Hex && light == Look.IsLight) return;
             Accent.Hex = hex; Look.IsLight = light; Program.LoadTheme(Application.Current);
             Background = (Brush)FindResource("Bg"); Foreground = (Brush)FindResource("Text");
-            var sv = Content as ScrollViewer; var off = sv != null ? sv.VerticalOffset : 0;
-            Content = Build(); Refresh(); sv = Content as ScrollViewer; if (sv != null) sv.ScrollToVerticalOffset(off);
+            var off = scroller != null ? scroller.VerticalOffset : 0;
+            Content = Build(); Refresh(); if (scroller != null) scroller.ScrollToVerticalOffset(off);   // 1.25: the same page (Build keeps the tab)
             if (histWin != null && histWin.IsLoaded) histWin.Rebuild();
             if (layoutWin != null && layoutWin.IsLoaded) layoutWin.Rebuild();
             Look.TitleBars();
@@ -344,18 +345,16 @@ namespace HallowOverlay
         // ---- 1.20: the look of these settings windows (the in-game panel always stays dark)
         FrameworkElement LookRow()
         {
-            var row = new DockPanel { Margin = new Thickness(0, 6, 0, 4) };
-            var lbl = new TextBlock { Text = "Look", Width = 120, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeights.SemiBold }; DockPanel.SetDock(lbl, Dock.Left); row.Children.Add(lbl);
             var wp = new WrapPanel();
+            var row = Row("Windows", wp); row.Margin = new Thickness(0, 0, 0, 8);
             foreach (var o in new[] { Tuple.Create(Look.Follow, "Follow Hallow"), Tuple.Create(Look.Light, "Light"), Tuple.Create(Look.Dark, "Dark") })
             {
                 var key = o.Item1; var c = new ToggleButton { Content = o.Item2, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(12, 5, 12, 5), IsChecked = Look.Normalize(S.ColorMode) == key };
                 c.Click += (s, e) => { S.ColorMode = key; S.Save(); foreach (ToggleButton x in wp.Children) x.IsChecked = x == c; Dispatcher.BeginInvoke(new Action(ApplyAccent)); };
                 wp.Children.Add(c);
             }
-            row.Children.Add(wp);
             var sp = new StackPanel(); sp.Children.Add(row);
-            sp.Children.Add(new TextBlock { Text = "For these settings windows. Follow Hallow uses the Light / Dark / Same as Windows choice in Hallow Toolkit. The in-game panel always stays dark (it's see-through over games).", Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
+            sp.Children.Add(Note("For these settings windows. Follow Hallow uses the Light / Dark / Same as Windows choice in Hallow Toolkit. The in-game panel always stays dark (it's see-through over games)."));
             return sp;
         }
 
@@ -810,32 +809,107 @@ namespace HallowOverlay
         static UIElement Fit(FrameworkElement el) { return new Viewbox { Child = el, StretchDirection = StretchDirection.DownOnly, Stretch = Stretch.Uniform }; }   // the preview shrinks a wide panel to fit
 
         // ================================================================ settings window
+        // 1.25 (Hallow Hub 2.28 look): a top bar with text tabs - PANEL (where it shows and how it looks), STATS (which numbers, the
+        // layout, the limits, the server, Gear) and HOTKEYS - then "..." (match history, benchmarks, logs, updates) and the gear (Overlay's
+        // own options) on the right. The preview sits over PANEL and STATS; a slim line at the bottom says what the overlay is doing.
+        string tab = "panel"; ScrollViewer scroller; FrameworkElement stageHost; StackPanel statsHost;
+        readonly Dictionary<string, FrameworkElement> pages = new Dictionary<string, FrameworkElement>();
+        readonly Dictionary<string, ToggleButton> tabBtns = new Dictionary<string, ToggleButton>();
+
+        // a card (a slightly lighter surface, no line), a small UPPERCASE section label over it, a muted note
+        Border Card(UIElement child) { return new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 22), Child = child }; }
+        TextBlock Section(string text) { return new TextBlock { Text = text.ToUpperInvariant(), FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(2, 0, 0, 8) }; }
+        TextBlock Note(string text) { return new TextBlock { Text = text, Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap }; }
+        // a row in a card: its name on the left, the control after it
+        DockPanel Row(string label, UIElement control)
+        {
+            var row = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
+            var t = new TextBlock { Text = label, Width = 110, VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(t, Dock.Left); row.Children.Add(t);
+            row.Children.Add(control); return row;
+        }
+        public void ShowTab(string id)
+        {
+            if (!pages.ContainsKey(id)) id = "panel";
+            tab = id;
+            foreach (var p in pages) p.Value.Visibility = p.Key == id ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var t in tabBtns) t.Value.IsChecked = t.Key == id;
+            if (stageHost != null) stageHost.Visibility = id == "panel" || id == "stats" ? Visibility.Visible : Visibility.Collapsed;
+            if (scroller != null) scroller.ScrollToTop();
+        }
+        // "...": the things you open now and then
+        ContextMenu MoreMenu()
+        {
+            var m = new ContextMenu();
+            Action<string, string, Action> add = (icon, text, act) => { var i = new MenuItem { Header = text, Icon = Icons.Make(icon, 13, (Brush)FindResource("Muted")) }; i.Click += (s, e) => act(); m.Items.Add(i); };
+            add("clock-rotate-left", "Match history", ShowHistory);
+            add("chart-line", "Last benchmark", () => { if (lastBench != null && System.IO.File.Exists(lastBench)) OpenFile(lastBench); else OpenFolder(BenchReport.Folder); });
+            add("folder-open", "Benchmarks folder", () => OpenFolder(BenchReport.Folder));
+            add("file-csv", "Logs folder", () => OpenFolder(StatLog.Folder));
+            add("arrows-rotate", "Check for updates", () => CheckForUpdate(true));
+            return m;
+        }
+
         UIElement Build()
         {
-            var sp = new StackPanel { Margin = new Thickness(26, 16, 26, 20) };
-            var title = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 14) };
-            try { title.Children.Add(new Image { Source = AppIcon(), Width = 30, Height = 30, Margin = new Thickness(0, 0, 10, 0) }); } catch { }
-            title.Children.Add(new TextBlock { Text = "HALLOW", FontSize = 22, FontWeight = FontWeights.Bold, Foreground = Accent.Ink(), VerticalAlignment = VerticalAlignment.Center });
-            title.Children.Add(new TextBlock { Text = " OVERLAY", FontSize = 22, FontWeight = FontWeights.Light, VerticalAlignment = VerticalAlignment.Center });
-            sp.Children.Add(title);
-            // preview on a fake game background
-            var stage = new Border { Height = 150, CornerRadius = new CornerRadius(14), Margin = new Thickness(0, 0, 0, 8), ClipToBounds = true };
+            pages.Clear(); tabBtns.Clear();
+            var root = new DockPanel();
+            // ---- top bar: the name, the tabs; "..." and the gear on the right
+            var topLine = new Border { BorderBrush = B("#2A2333"), BorderThickness = new Thickness(0, 0, 0, 1) }; DockPanel.SetDock(topLine, Dock.Top);
+            var head = new DockPanel { Margin = new Thickness(20, 0, 14, 0) };
+            var title = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
+            try { title.Children.Add(new Image { Source = AppIcon(), Width = 24, Height = 24, Margin = new Thickness(0, 0, 9, 0) }); } catch { }
+            title.Children.Add(new TextBlock { Text = "HALLOW", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = Accent.Ink(), VerticalAlignment = VerticalAlignment.Center });
+            title.Children.Add(new TextBlock { Text = " OVERLAY", FontSize = 16, FontWeight = FontWeights.Light, VerticalAlignment = VerticalAlignment.Center });
+            DockPanel.SetDock(title, Dock.Left); head.Children.Add(title);
+            var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            var more = new Button { Content = "More", Tag = "icon", Width = 36, Height = 36, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "More: match history, benchmarks, logs, check for updates" };
+            more.Click += (s, e) => { var m = MoreMenu(); m.PlacementTarget = more; m.Placement = PlacementMode.Bottom; m.IsOpen = true; };
+            right.Children.Add(more);
+            var gear = new ToggleButton { Content = "Settings", Tag = "icon", Width = 36, Height = 36, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "Overlay's own settings: tray, updates, look, start with Windows" };
+            gear.Click += (s, e) => ShowTab("general"); tabBtns["general"] = gear; right.Children.Add(gear);
+            DockPanel.SetDock(right, Dock.Right); head.Children.Add(right);
+            var tabs = new StackPanel { Orientation = Orientation.Horizontal };
+            foreach (var t in new[] { Tuple.Create("panel", "PANEL", "Where the panel shows and how it looks"), Tuple.Create("stats", "STATS", "Which numbers it shows, their layout and when they count as in trouble"), Tuple.Create("hotkeys", "HOTKEYS", "Your own hotkeys") })
+            {
+                var id = t.Item1; var b = new ToggleButton { Content = t.Item2, Style = (Style)FindResource("Tab"), ToolTip = t.Item3 };
+                b.Click += (s, e) => ShowTab(id); tabBtns[id] = b; tabs.Children.Add(b);
+            }
+            head.Children.Add(tabs);
+            topLine.Child = head; root.Children.Add(topLine);
+            // ---- slim status line: what the overlay is doing now (amber for exclusive fullscreen) and the version
+            var status = new Border { Background = (Brush)FindResource("Panel"), Padding = new Thickness(20, 6, 20, 7) }; DockPanel.SetDock(status, Dock.Bottom);
+            var sd = new DockPanel();
+            var ver = new TextBlock { Text = "Hallow Overlay " + Program.Version, Foreground = (Brush)FindResource("Muted"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 0, 0) };
+            DockPanel.SetDock(ver, Dock.Right); sd.Children.Add(ver);
+            state = new TextBlock { Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+            sd.Children.Add(state); status.Child = sd; root.Children.Add(status);
+            // ---- an update that's waiting (any page)
+            updateRow = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 10, 12, 10), Margin = new Thickness(24, 16, 24, 0), Visibility = Visibility.Collapsed };
+            DockPanel.SetDock(updateRow, Dock.Top);
+            var ur = new DockPanel(); updateBtn = new Button { Style = (Style)FindResource("Accent"), MinWidth = 120 }; DockPanel.SetDock(updateBtn, Dock.Right);
+            updateBtn.Click += (s, e) => InstallUpdate(); ur.Children.Add(updateBtn);
+            var ui = Icons.Make("download", 14, Accent.Ink()); ui.Margin = new Thickness(0, 0, 10, 0); ui.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(ui, Dock.Left); ur.Children.Add(ui);
+            updateText = new TextBlock { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) }; ur.Children.Add(updateText);
+            updateRow.Child = ur; root.Children.Add(updateRow);
+
+            var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 8), MaxWidth = 900 };
+            // ---- the preview on a made-up game background, and which look is being edited (PANEL and STATS)
+            var top = new StackPanel { Margin = new Thickness(0, 0, 0, 22) };
+            var stage = new Border { Height = 150, CornerRadius = new CornerRadius(10), ClipToBounds = true };
             var bgb = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
             bgb.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#3A5A40"), 0)); bgb.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#24303F"), 0.6)); bgb.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#5A3A2A"), 1));
             stage.Background = bgb;
             preview = new Border { Margin = new Thickness(14) };
             var pg = new Grid(); pg.Children.Add(preview); stage.Child = pg;
-            sp.Children.Add(stage);
-            state = new TextBlock { Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(2, 0, 0, 14), TextWrapping = TextWrapping.Wrap };
-            sp.Children.Add(state);
-            // which look is being edited: every game, or one game's own
-            var forRow = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
-            forRow.Children.Add(new TextBlock { Text = "Settings for", Width = 120, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeights.SemiBold }); DockPanel.SetDock(forRow.Children[0], Dock.Left);
-            forBox = new ComboBox { Style = (Style)FindResource("Combo"), Width = 240, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
-            FillGames(); forBox.SelectedIndex = 0;
+            top.Children.Add(stage);
+            var forRow = new DockPanel { Margin = new Thickness(0, 14, 0, 0) };
+            var fl = new TextBlock { Text = "Settings for", Width = 110, VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(fl, Dock.Left); forRow.Children.Add(fl);
+            forBox = new ComboBox { Style = (Style)FindResource("Combo"), Width = 220, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
+            FillGames(); forBox.SelectedIndex = editGame == null ? 0 : forBox.SelectedIndex;
             forBox.DropDownOpened += (s, e) => FillGames();
             forBox.SelectionChanged += (s, e) => { if (filling) return; editGame = forBox.SelectedIndex <= 0 ? null : forBox.SelectedItem as string; BuildLook(); Refresh(); };
-            ownBox = new CheckBox { Content = "Own look for this game (spot, size, stats)", Style = (Style)FindResource("Switch"), Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            DockPanel.SetDock(forBox, Dock.Left); forRow.Children.Add(forBox);
+            ownBox = new CheckBox { Content = new TextBlock { Text = "Own look for this game (spot, size, stats)", TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             ownBox.Click += (s, e) =>
             {
                 if (editGame == null) return;
@@ -844,82 +918,95 @@ namespace HallowOverlay
                 else if (k != null) S.PerGame.Remove(k);
                 S.Save(); BuildLook(); Refresh();
             };
-            var fr = new StackPanel { Orientation = Orientation.Horizontal }; fr.Children.Add(forBox); fr.Children.Add(ownBox);
-            forRow.Children.Add(fr); sp.Children.Add(forRow);
-            lookHost = new StackPanel(); sp.Children.Add(lookHost);
+            forRow.Children.Add(ownBox); top.Children.Add(forRow);
+            stageHost = top; sp.Children.Add(top);
+
+            // ---- PANEL: position, layout, size, background (BuildLook)
+            lookHost = new StackPanel(); pages["panel"] = lookHost; sp.Children.Add(lookHost);
+
+            // ---- STATS: which stats (BuildLook), then the limits, the server and Gear (all games)
+            var stats = new StackPanel(); pages["stats"] = stats; sp.Children.Add(stats);
+            statsHost = new StackPanel(); stats.Children.Add(statsHost);
             BuildLook();
-            // when a stat counts as "in trouble" (all games)
-            var lim = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
-            lim.Children.Add(new TextBlock { Text = "In trouble from", Width = 120, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeights.SemiBold }); DockPanel.SetDock(lim.Children[0], Dock.Left);
-            var lp = new StackPanel { Orientation = Orientation.Horizontal };
+            stats.Children.Add(Section("In trouble from  ·  all games"));
+            var lp = new WrapPanel();
             Action<string, string, Func<double>, Action<double>, double, double> num = (before, after, get, set, min, max) =>
             {
-                lp.Children.Add(new TextBlock { Text = before, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
+                var one = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 22, 2) };
+                one.Children.Add(new TextBlock { Text = before, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
                 var tb = new TextBox { Style = (Style)FindResource("Field"), Width = 56, Text = get().ToString("0"), VerticalAlignment = VerticalAlignment.Center };
                 tb.TextChanged += (s, e) => { double v; if (double.TryParse(tb.Text, out v) && v >= min && v <= max) { set(v); S.Save(); Refresh(); } };
                 tb.LostFocus += (s, e) => tb.Text = get().ToString("0");
-                lp.Children.Add(tb);
-                lp.Children.Add(new TextBlock { Text = after, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 18, 0), Foreground = (Brush)FindResource("Muted") });
+                one.Children.Add(tb);
+                one.Children.Add(new TextBlock { Text = after, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0), Foreground = (Brush)FindResource("Muted") });
+                lp.Children.Add(one);
             };
             num("GPU", "°C", () => S.HotGpu, v => S.HotGpu = v, 40, 110);
             num("Ping", "ms", () => S.HighPing, v => S.HighPing = v, 10, 1000);
             num("RAM", "% used", () => S.RamFull, v => S.RamFull = v, 30, 99);
-            lim.Children.Add(lp); sp.Children.Add(lim);
-            // the game's server (global)
-            sp.Children.Add(new TextBlock { Text = "Game server", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 14, 0, 4) });
-            serverInfo = new TextBlock { Text = ServerText(false), TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(0, 0, 0, 6) };
-            sp.Children.Add(serverInfo);
-            var hide = new CheckBox { Content = "Hide the server's IP address (for streaming) - only its region is shown", IsChecked = S.HideServerIp, Style = (Style)FindResource("Switch") };
+            stats.Children.Add(Card(lp));
+            // the game's server (all games)
+            stats.Children.Add(Section("Game server"));
+            var srv = new StackPanel();
+            serverInfo = Note(ServerText(false)); serverInfo.Margin = new Thickness(0, 0, 0, 6); srv.Children.Add(serverInfo);
+            var hide = new CheckBox { Content = new TextBlock { Text = "Hide the server's IP address (for streaming) - only its region is shown", TextWrapping = TextWrapping.Wrap }, IsChecked = S.HideServerIp, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 4, 0, 0) };
             hide.Click += (s, e) => { S.HideServerIp = hide.IsChecked == true; S.Save(); Refresh(); };
-            sp.Children.Add(hide);
-            // 1.22: Hallow Gear's batteries (global)
-            sp.Children.Add(new TextBlock { Text = "Gear battery (from Hallow Gear)", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 14, 0, 4) });
-            var gw = new WrapPanel { Margin = new Thickness(0, 0, 0, 4) };
+            srv.Children.Add(hide); stats.Children.Add(Card(srv));
+            // 1.22: Hallow Gear's batteries (all games)
+            stats.Children.Add(Section("Gear battery  ·  from Hallow Gear"));
+            var gb = new StackPanel();
+            var gw = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
             foreach (var o in new[] { Tuple.Create("always", "Always"), Tuple.Create("low", "Only when low"), Tuple.Create("off", "Off") })
             {
                 var key = o.Item1; var c = new ToggleButton { Content = o.Item2, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(12, 5, 12, 5), IsChecked = GearLink.Mode(S.GearChips) == key };
                 c.Click += (s, e) => { S.GearChips = key; S.Save(); foreach (ToggleButton x in gw.Children) x.IsChecked = x == c; Refresh(); };
                 gw.Children.Add(c);
             }
-            sp.Children.Add(gw);
-            gearInfo = new TextBlock { Text = GearText(), TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, Margin = new Thickness(0, 0, 0, 6) };
-            sp.Children.Add(gearInfo);
-            updateRow = new Border { Background = B("#2A2236"), BorderBrush = Accent.Ink(), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 14, 0, 0), Visibility = Visibility.Collapsed };
-            var ur = new DockPanel(); updateBtn = new Button { Style = (Style)FindResource("Accent"), MinWidth = 120 }; DockPanel.SetDock(updateBtn, Dock.Right);
-            updateBtn.Click += (s, e) => InstallUpdate(); ur.Children.Add(updateBtn);
-            updateText = new TextBlock { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) }; ur.Children.Add(updateText);
-            updateRow.Child = ur; sp.Children.Add(updateRow); ShowUpdate();
-            var tools = new WrapPanel { Margin = new Thickness(0, 14, 0, 0) };
-            Action<string, Action> tool = (label, act) => { var b = new Button { Content = label, Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 6) }; b.Click += (s, e) => act(); tools.Children.Add(b); };
-            tool("Match history", ShowHistory);
-            tool("Benchmarks", () => OpenFolder(BenchReport.Folder)); tool("Last benchmark", () => { if (lastBench != null && System.IO.File.Exists(lastBench)) OpenFile(lastBench); else OpenFolder(BenchReport.Folder); });
-            tool("Logs", () => OpenFolder(StatLog.Folder));
-            sp.Children.Add(tools);
-            benchHelp = new TextBlock { Text = BenchHelp(), Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) };
-            sp.Children.Add(benchHelp);
-            BuildHotkeys(sp);
-            var more = new StackPanel { Margin = new Thickness(0, 10, 0, 0) };
+            gb.Children.Add(gw);
+            gearInfo = Note(GearText()); gb.Children.Add(gearInfo);
+            stats.Children.Add(Card(gb));
+
+            // ---- HOTKEYS
+            var hk = new StackPanel(); pages["hotkeys"] = hk; sp.Children.Add(hk);
+            BuildHotkeys(hk);
+
+            // ---- the gear: Overlay's own options, and about
+            var gen = new StackPanel(); pages["general"] = gen; sp.Children.Add(gen);
+            gen.Children.Add(Section("Overlay"));
+            var opts = new StackPanel();
             Action<string, bool, Action<bool>> sw2 = (text, on, set) =>
             {
                 var c = new CheckBox { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, IsChecked = on, Style = (Style)FindResource("Switch") };
-                c.Click += (s, e) => { set(c.IsChecked == true); S.Save(); Refresh(); }; more.Children.Add(c);
+                c.Click += (s, e) => { set(c.IsChecked == true); S.Save(); Refresh(); }; opts.Children.Add(c);
             };
             sw2("Only while a game is running (Steam, Battle.net, Epic, EA, Ubisoft, GOG, Riot, Xbox)", S.OnlyInGame, v => S.OnlyInGame = v);
             sw2("Keep running in the tray when I close this window", S.TrayOnClose, v => S.TrayOnClose = v);
             sw2("Log every stat to a CSV file once a second while you play (Documents\\Hallow Overlay\\Logs)", S.LogCsv, v => S.LogCsv = v);
             sw2("Look for updates once a day (it always asks before installing)", S.AutoUpdate, v => S.AutoUpdate = v);
-            sw2("Use the Hallow accent: the colour picked in Hallow Toolkit (warnings stay red and amber)", S.UseHallowAccent, v => { S.UseHallowAccent = v; Dispatcher.BeginInvoke(new Action(ApplyAccent)); });
-            more.Children.Add(LookRow());
             sw2("Use the Hallow icon: when Hallow Hub is running, its one tray icon has Overlay's menu (Overlay's own icon hides)", S.UseHallowIcon, v => { S.UseHallowIcon = v; hub.CheckNow(); });
-            sw2("Start with Windows (in the tray)", StartsWithWindows(), v => SetStartWithWindows(v));
-            sp.Children.Add(more);
-            foot = new TextBlock { Text = FootText(), Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0) };
-            sp.Children.Add(foot);
-            var vr = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
-            vr.Children.Add(new TextBlock { Text = "Hallow Overlay " + Program.Version + "  -  icons: Font Awesome Free (CC BY 4.0)", Foreground = (Brush)FindResource("Muted"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center });
-            var chk = new Button { Content = "Check for updates", Style = (Style)FindResource("Btn"), Margin = new Thickness(12, 0, 0, 0), Padding = new Thickness(10, 3, 10, 3), FontSize = 11 };
-            chk.Click += (s, e) => CheckForUpdate(true); vr.Children.Add(chk); sp.Children.Add(vr);
-            return new ScrollViewer { Content = sp, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+            sw2("Start with Windows (in the tray)", !Snap.On && StartsWithWindows(), v => SetStartWithWindows(v));
+            gen.Children.Add(Card(opts));
+            gen.Children.Add(Section("Look"));
+            var lk = new StackPanel();
+            var acc = new CheckBox { Content = new TextBlock { Text = "Use the Hallow accent: the colour picked in Hallow Toolkit (warnings stay red and amber)", TextWrapping = TextWrapping.Wrap }, IsChecked = S.UseHallowAccent, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 0, 0, 10) };
+            acc.Click += (s, e) => { S.UseHallowAccent = acc.IsChecked == true; S.Save(); Dispatcher.BeginInvoke(new Action(ApplyAccent)); };
+            lk.Children.Add(acc); lk.Children.Add(LookRow());
+            gen.Children.Add(Card(lk));
+            gen.Children.Add(Section("About"));
+            var about = new StackPanel();
+            foot = Note(FootText()); about.Children.Add(foot);
+            var vr = new DockPanel { Margin = new Thickness(0, 12, 0, 0) };
+            var chk = new Button { Content = "Check for updates", Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, -6, 0) }; DockPanel.SetDock(chk, Dock.Right);
+            chk.Click += (s, e) => CheckForUpdate(true); vr.Children.Add(chk);
+            vr.Children.Add(new TextBlock { Text = "Hallow Overlay " + Program.Version + "  ·  icons: Font Awesome Free (CC BY 4.0)", Foreground = (Brush)FindResource("Muted"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center });
+            about.Children.Add(vr);
+            gen.Children.Add(Card(about));
+
+            ShowUpdate();
+            scroller = new ScrollViewer { Content = sp, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+            root.Children.Add(scroller);
+            ShowTab(tab);
+            return root;
         }
 
         // ---- per-game looks
@@ -938,18 +1025,15 @@ namespace HallowOverlay
             filling = false;
         }
 
-        // Corner, layout, size, background and which stats - for every game, or for the game picked above.
+        // Corner, layout, size, background (PANEL) and which stats (STATS) - for every game, or for the game picked above.
         void BuildLook()
         {
-            lookHost.Children.Clear();
+            lookHost.Children.Clear(); statsHost.Children.Clear();
             var T = EditLook; bool own = editGame != null && S.PerGameKey(editGame) != null;
             ownBox.Visibility = editGame == null ? Visibility.Collapsed : Visibility.Visible; ownBox.IsChecked = own;
-            lookHost.IsEnabled = editGame == null || own; lookHost.Opacity = lookHost.IsEnabled ? 1 : 0.45;
+            lookHost.IsEnabled = statsHost.IsEnabled = editGame == null || own; lookHost.Opacity = statsHost.Opacity = lookHost.IsEnabled ? 1 : 0.45;
             Func<string, IEnumerable<Tuple<string, string>>, Func<string>, Action<string>, FrameworkElement> chips = (label, opts, get, set) =>
             {
-                var row = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
-                row.Children.Add(new TextBlock { Text = label, Width = 120, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeights.SemiBold });
-                DockPanel.SetDock(row.Children[0], Dock.Left);
                 var wp = new WrapPanel();
                 foreach (var o in opts)
                 {
@@ -957,44 +1041,57 @@ namespace HallowOverlay
                     c.Click += (s, e) => { set(key); S.Save(); foreach (ToggleButton x in wp.Children) x.IsChecked = x == c; Refresh(); };
                     wp.Children.Add(c);
                 }
-                row.Children.Add(wp); return row;
+                return Row(label, wp);
             };
+            // ---- PANEL
             BuildPosition(T, own);
-            lookHost.Children.Add(chips("Layout", new[] { Tuple.Create("row", "One line"), Tuple.Create("col", "Column") }, () => T.Row ? "row" : "col", v => T.Row = v == "row"));
-            lookHost.Children.Add(chips("Size", new[] { Tuple.Create("0.85", "Small"), Tuple.Create("1", "Medium"), Tuple.Create("1.25", "Large") },
+            lookHost.Children.Add(Section("Look"));
+            var look = new StackPanel();
+            look.Children.Add(chips("Layout", new[] { Tuple.Create("row", "One line"), Tuple.Create("col", "Column") }, () => T.Row ? "row" : "col", v => T.Row = v == "row"));
+            look.Children.Add(chips("Size", new[] { Tuple.Create("0.85", "Small"), Tuple.Create("1", "Medium"), Tuple.Create("1.25", "Large") },
                 () => T.Scale < 0.95 ? "0.85" : T.Scale > 1.1 ? "1.25" : "1", v => T.Scale = double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)));
-            var op = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
-            op.Children.Add(new TextBlock { Text = "Background", Width = 120, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeights.SemiBold }); DockPanel.SetDock(op.Children[0], Dock.Left);
-            var sl = new Slider { Style = (Style)FindResource("HFader"), Minimum = 0.2, Maximum = 1, Value = T.Opacity, Foreground = Accent.Ink(), VerticalAlignment = VerticalAlignment.Center, Width = 260, HorizontalAlignment = HorizontalAlignment.Left };
+            var sl = new Slider { Style = (Style)FindResource("HFader"), Minimum = 0.2, Maximum = 1, Value = T.Opacity, Foreground = Accent.Ink(), VerticalAlignment = VerticalAlignment.Center, Width = 300, HorizontalAlignment = HorizontalAlignment.Left, ToolTip = "How see-through the panel's backdrop is (it never goes fully clear, so the numbers stay readable over any game)" };
             sl.ValueChanged += (s, e) => { T.Opacity = Math.Round(sl.Value, 2); S.Save(); Refresh(); };
-            op.Children.Add(sl); lookHost.Children.Add(op);
-            lookHost.Children.Add(new TextBlock { Text = "Show", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 6) });
-            var grid = new UniformGrid { Columns = 3 };
-            Action<string, bool, Action<bool>> sw = (text, on, set) =>
+            var bgRow = Row("Background", sl); bgRow.Margin = new Thickness(0); look.Children.Add(bgRow);
+            lookHost.Children.Add(Card(look));
+
+            // ---- STATS: the widget picker, grouped
+            statsHost.Children.Add(Section("Show on the panel"));
+            var pick = new StackPanel();
+            Action<string, Tuple<string, bool, Action<bool>>[]> group = (name, items) =>
             {
-                var c = new CheckBox { Content = text, IsChecked = on, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 4, 10, 4) };
-                c.Click += (s, e) => { set(c.IsChecked == true); S.Save(); Refresh(); }; grid.Children.Add(c);
+                pick.Children.Add(new TextBlock { Text = name, Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, pick.Children.Count == 0 ? 0 : 10, 0, 2) });
+                var grid = new UniformGrid { Columns = 3 };
+                foreach (var it in items)
+                {
+                    var set = it.Item3;
+                    var c = new CheckBox { Content = new TextBlock { Text = it.Item1, TextWrapping = TextWrapping.Wrap }, IsChecked = it.Item2, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 4, 10, 4) };
+                    c.Click += (s, e) => { set(c.IsChecked == true); S.Save(); Refresh(); }; grid.Children.Add(c);
+                }
+                pick.Children.Add(grid);
             };
-            sw("MIC MUTED warning", T.MicWarn, v => T.MicWarn = v); sw("CPU", T.Cpu, v => T.Cpu = v); sw("GPU load", T.Gpu, v => T.Gpu = v);
-            sw("GPU temperature", T.GpuTemp, v => T.GpuTemp = v); sw("RAM", T.Ram, v => T.Ram = v); sw("Ping", T.Ping, v => T.Ping = v);
-            sw("Session time", T.Session, v => T.Session = v); sw("Clock", T.Clock, v => T.Clock = v); sw("Game name", T.Game, v => T.Game = v);
-            sw("FPS and 1% low", T.Fps, v => T.Fps = v); sw("0.1% low", T.Fps01, v => T.Fps01 = v); sw("Packet loss and jitter", T.LossJitter, v => T.LossJitter = v); sw("Now playing", T.NowPlaying, v => T.NowPlaying = v); sw("Game server", T.Server, v => T.Server = v); sw("Game traffic (up / down)", T.Traffic, v => T.Traffic = v);
-            sw("GPU clocks", T.GpuClocks, v => T.GpuClocks = v); sw("GPU power", T.GpuPower, v => T.GpuPower = v); sw("VRAM", T.Vram, v => T.Vram = v);
-            sw("Frame-time graph (with the 1% low)", T.FrameGraph, v => T.FrameGraph = v);
-            lookHost.Children.Add(grid);
-            var lay = new Button { Content = "Layout editor - order, labels, colours, graphs, text size", Style = (Style)FindResource("Btn"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0) };
-            lay.Click += (s, e) =>
+            Func<string, bool, Action<bool>, Tuple<string, bool, Action<bool>>> w = (a, b, c) => Tuple.Create(a, b, c);
+            group("Performance", new[] { w("FPS and 1% low", T.Fps, v => T.Fps = v), w("0.1% low", T.Fps01, v => T.Fps01 = v), w("Frame-time graph (with the 1% low)", T.FrameGraph, v => T.FrameGraph = v),
+                w("CPU", T.Cpu, v => T.Cpu = v), w("GPU load", T.Gpu, v => T.Gpu = v), w("GPU temperature", T.GpuTemp, v => T.GpuTemp = v),
+                w("GPU clocks", T.GpuClocks, v => T.GpuClocks = v), w("GPU power", T.GpuPower, v => T.GpuPower = v), w("VRAM", T.Vram, v => T.Vram = v), w("RAM", T.Ram, v => T.Ram = v) });
+            group("Network", new[] { w("Ping", T.Ping, v => T.Ping = v), w("Packet loss and jitter", T.LossJitter, v => T.LossJitter = v), w("Game server", T.Server, v => T.Server = v), w("Game traffic (up / down)", T.Traffic, v => T.Traffic = v) });
+            group("Session", new[] { w("MIC MUTED warning", T.MicWarn, v => T.MicWarn = v), w("Session time", T.Session, v => T.Session = v), w("Clock", T.Clock, v => T.Clock = v), w("Game name", T.Game, v => T.Game = v), w("Now playing", T.NowPlaying, v => T.NowPlaying = v) });
+            statsHost.Children.Add(Card(pick));
+            statsHost.Children.Add(Section("Layout"));
+            var lay = new StackPanel();
+            var le = new Button { Content = "Layout editor - order, labels, colours, graphs, text size", Style = (Style)FindResource("Btn"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 12) };
+            le.Click += (s, e) =>
             {
                 if (layoutWin != null && layoutWin.IsLoaded) layoutWin.Close();
                 layoutWin = new LayoutWindow(T, editGame == null ? "all games" : editGame, () => { S.Save(); Refresh(); }) { Owner = this }; layoutWin.Show();
             };
-            lookHost.Children.Add(lay);
-            var gs = chips("Graph size", new[] { Tuple.Create("s", "Small"), Tuple.Create("m", "Medium"), Tuple.Create("l", "Large") }, () => T.GraphSize ?? "m", v => T.GraphSize = v);
-            gs.Margin = new Thickness(0, 8, 0, 0); lookHost.Children.Add(gs);
+            lay.Children.Add(le);
+            lay.Children.Add(chips("Graph size", new[] { Tuple.Create("s", "Small"), Tuple.Create("m", "Medium"), Tuple.Create("l", "Large") }, () => T.GraphSize ?? "m", v => T.GraphSize = v));
             var bad = new CheckBox { Content = new TextBlock { Text = "Only when something's wrong: a stat shows up only while it's in trouble (hot GPU, high ping or packet loss, RAM almost full, low FPS, busy CPU)", TextWrapping = TextWrapping.Wrap },
-                IsChecked = T.OnlyBad, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 8, 0, 0) };
+                IsChecked = T.OnlyBad, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 2, 0, 0) };
             bad.Click += (s, e) => { T.OnlyBad = bad.IsChecked == true; S.Save(); Refresh(); };
-            lookHost.Children.Add(bad);
+            lay.Children.Add(bad);
+            statsHost.Children.Add(Card(lay));
         }
 
         static List<ScreenInfo> SnapScreens()
@@ -1021,14 +1118,12 @@ namespace HallowOverlay
         }
         void BuildPosition(OverlaySettings T, bool own)
         {
-            var row = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
-            var lbl = new TextBlock { Text = "Position", Width = 120, VerticalAlignment = VerticalAlignment.Top, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 0) };
-            DockPanel.SetDock(lbl, Dock.Left); row.Children.Add(lbl);
-            var body = new StackPanel(); row.Children.Add(body);
+            lookHost.Children.Add(Section("Position"));
+            var body = new StackPanel();
             bool gameSpot = editGame != null && own;
             if (gameSpot)
             {
-                var ownSpot = new CheckBox { Content = "Its own spot in this game (off: use my usual spot)", IsChecked = T.OwnSpot, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 0, 0, 6) };
+                var ownSpot = new CheckBox { Content = new TextBlock { Text = "Its own spot in this game (off: use my usual spot)", TextWrapping = TextWrapping.Wrap }, IsChecked = T.OwnSpot, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 0, 0, 10) };
                 ownSpot.Click += (s, e) =>
                 {
                     if (ov.Moving) ov.EndMove("off");
@@ -1039,9 +1134,9 @@ namespace HallowOverlay
             }
             var P = PosLook(T); bool usual = gameSpot && !T.OwnSpot;
             var controls = new StackPanel { IsEnabled = !usual, Opacity = usual ? 0.5 : 1 }; body.Children.Add(controls);
-            var top = new StackPanel { Orientation = Orientation.Horizontal };
+            var top = new DockPanel();
             // the 9 spots as a 3 x 3 grid
-            var grid = new UniformGrid { Columns = 3, Rows = 3, Width = 300, HorizontalAlignment = HorizontalAlignment.Left };
+            var grid = new UniformGrid { Columns = 3, Rows = 3, Width = 282, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top }; DockPanel.SetDock(grid, Dock.Left);
             foreach (var a in Placement.Spots)
             {
                 var key = a; var name = Placement.SpotName(a);
@@ -1058,9 +1153,9 @@ namespace HallowOverlay
             }
             top.Children.Add(grid);
             // screen and edge offset
-            var side = new StackPanel { Margin = new Thickness(16, 0, 0, 0) };
-            side.Children.Add(new TextBlock { Text = "Screen", Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, Margin = new Thickness(0, 0, 0, 3) });
-            var scr = new ComboBox { Style = (Style)FindResource("Combo"), Width = 260, HorizontalAlignment = HorizontalAlignment.Left };
+            var side = new StackPanel { Margin = new Thickness(20, 0, 0, 0), MaxWidth = 320, HorizontalAlignment = HorizontalAlignment.Left };
+            side.Children.Add(new TextBlock { Text = "Screen", Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, Margin = new Thickness(0, 0, 0, 4) });
+            var scr = new ComboBox { Style = (Style)FindResource("Combo") };
             var list = screens(); bool found; var cur = Placement.Pick(list, P.ScreenId, P.Screen, out found);
             var items = list.OrderBy(x => x.Name).ToList();
             foreach (var s in items) scr.Items.Add(s.Label);
@@ -1074,19 +1169,19 @@ namespace HallowOverlay
                 UpdatePosText(); Refresh(); WriteStatus(true);
             };
             side.Children.Add(scr);
-            var mt = new TextBlock { Text = "Edge offset: " + P.Margin.ToString("0") + " px", Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, Margin = new Thickness(0, 8, 0, 3) };
+            var mt = new TextBlock { Text = "Edge offset: " + P.Margin.ToString("0") + " px", Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, Margin = new Thickness(0, 12, 0, 4) };
             side.Children.Add(mt);
-            var ms = new Slider { Style = (Style)FindResource("HFader"), Minimum = 0, Maximum = 80, Value = P.Margin, Foreground = Accent.Ink(), Width = 260, HorizontalAlignment = HorizontalAlignment.Left, SmallChange = 1, LargeChange = 10, IsSnapToTickEnabled = true, TickFrequency = 1, ToolTip = "Space between the panel and the screen's edge" };
+            var ms = new Slider { Style = (Style)FindResource("HFader"), Minimum = 0, Maximum = 80, Value = P.Margin, Foreground = Accent.Ink(), SmallChange = 1, LargeChange = 10, IsSnapToTickEnabled = true, TickFrequency = 1, ToolTip = "Space between the panel and the screen's edge" };
             ms.ValueChanged += (s, e) => { P.Margin = Math.Round(ms.Value); mt.Text = "Edge offset: " + P.Margin.ToString("0") + " px"; S.Save(); UpdatePosText(); Refresh(); };
             side.Children.Add(ms);
             top.Children.Add(side);
             controls.Children.Add(top);
-            var btns = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
-            var mv = new Button { Content = ov.Moving ? "Done moving" : "Move it (drag to place)" + KeyTail("move"), Style = (Style)FindResource("Btn"), Padding = new Thickness(12, 4, 12, 4), IsEnabled = !usual };
+            var btns = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
+            var mv = new Button { Content = ov.Moving ? "Done moving" : "Move it (drag to place)" + KeyTail("move"), Style = (Style)FindResource("Accent"), IsEnabled = !usual };   // 1.25: the page's main action
             bool wasMoving = ov.Moving;
             mv.Click += (s, e) => { if (wasMoving) { if (ov.Moving) ov.EndMove("done"); return; } var r = ToggleMove(true, editGame); if (r.StartsWith("error")) posText.Text = r.Substring(6); else BuildLook(); };
             btns.Children.Add(mv);
-            var rs = new Button { Content = "Reset position", Style = (Style)FindResource("Btn"), Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(12, 4, 12, 4),
+            var rs = new Button { Content = "Reset position", Style = (Style)FindResource("Ghost"), Margin = new Thickness(8, 0, 0, 0),
                 ToolTip = gameSpot ? "Back to your usual spot" : "Top left, 14 px from the edge, on the main screen" };
             rs.Click += (s, e) =>
             {
@@ -1096,9 +1191,9 @@ namespace HallowOverlay
             };
             btns.Children.Add(rs);
             body.Children.Add(btns);
-            posText = new TextBlock { Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
+            posText = new TextBlock { Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
             body.Children.Add(posText); UpdatePosText();
-            lookHost.Children.Add(row);
+            lookHost.Children.Add(Card(body));
         }
 
         // What the settings window says about the game's server.
@@ -1140,18 +1235,21 @@ namespace HallowOverlay
 
         void BuildHotkeys(StackPanel sp)
         {
-            sp.Children.Add(new TextBlock { Text = "Hotkeys", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 14, 0, 2) });
-            sp.Children.Add(new TextBlock { Text = "Click a box and press the keys you want (Esc cancels). They work everywhere, in games too.", Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
+            sp.Children.Add(Section("Hotkeys"));
+            var card = new StackPanel();
+            var intro = Note("Click a box and press the keys you want (Esc cancels). They work everywhere, in games too."); intro.Margin = new Thickness(0, 0, 0, 12); card.Children.Add(intro);
             foreach (var a in HotkeySet.Actions)
             {
                 var id = a.Id;
-                var row = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
-                var name = new TextBlock { Text = a.Name, Width = 260, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap }; DockPanel.SetDock(name, Dock.Left); row.Children.Add(name);
+                var row = new DockPanel { Margin = new Thickness(0, 0, 0, 8), MinHeight = 34 };
+                var nm = new StackPanel { Width = 230, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
+                nm.Children.Add(new TextBlock { Text = a.Name, TextWrapping = TextWrapping.Wrap });
+                var note = new TextBlock { Foreground = B("#F0BE5A"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 0) }; nm.Children.Add(note); hkNotes[id] = note;
+                DockPanel.SetDock(nm, Dock.Left); row.Children.Add(nm);
                 var box = new TextBox { Style = (Style)FindResource("Field"), Width = 170, IsReadOnly = true, IsReadOnlyCaretVisible = false, Cursor = Cursors.Hand, VerticalAlignment = VerticalAlignment.Center, ToolTip = "Click, then press the keys" };
                 DockPanel.SetDock(box, Dock.Left); row.Children.Add(box); hkBoxes[id] = box;
-                var off = new Button { Content = "Off", Style = (Style)FindResource("Btn"), Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(10, 3, 10, 3), VerticalAlignment = VerticalAlignment.Center, ToolTip = "No hotkey for this" };
-                DockPanel.SetDock(off, Dock.Left); row.Children.Add(off);
-                var note = new TextBlock { Foreground = B("#F0BE5A"), FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0), TextWrapping = TextWrapping.Wrap }; row.Children.Add(note); hkNotes[id] = note;
+                var off = new Button { Content = "Off", Style = (Style)FindResource("Ghost"), Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, ToolTip = "No hotkey for this" };
+                row.Children.Add(off);
                 box.GotKeyboardFocus += (s, e) => { capturing = id; PauseKeys(); box.Text = "Press the keys..."; Say("Press the combo for \"" + a.Name + "\" - Esc cancels.", false); };
                 box.LostKeyboardFocus += (s, e) => { if (capturing == id) { capturing = null; ResumeKeys(); ShowHotkeys(); } };
                 box.PreviewKeyDown += (s, e) =>
@@ -1165,20 +1263,23 @@ namespace HallowOverlay
                     EndCapture(id, c);
                 };
                 off.Click += (s, e) => SetHotkey(id, new Combo());
-                sp.Children.Add(row);
+                card.Children.Add(row);
             }
-            var bottom = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 0) };
-            var reset = new Button { Content = "Reset to defaults", Style = (Style)FindResource("Btn"), Padding = new Thickness(10, 3, 10, 3) };
+            var bottom = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
+            var reset = new Button { Content = "Reset to defaults", Style = (Style)FindResource("Ghost"), Margin = new Thickness(-10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Top };
             reset.Click += (s, e) =>
             {
                 keyFails = keys.ResetDefaults(); S.Save();
                 Say(keyFails.Count == 0 ? "Back to the defaults: " + string.Join(", ", HotkeySet.Actions.Where(x => x.Default != "").Select(x => x.Default + " " + x.Name.ToLowerInvariant())) + "." : string.Join(" ", keyFails.Values), keyFails.Count > 0);
                 ShowHotkeys();
             };
-            bottom.Children.Add(reset);
-            hkMsg = new TextBlock { Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0), MaxWidth = 520 };
+            DockPanel.SetDock(reset, Dock.Left); bottom.Children.Add(reset);
+            hkMsg = new TextBlock { Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
             bottom.Children.Add(hkMsg);
-            sp.Children.Add(bottom);
+            card.Children.Add(bottom);
+            sp.Children.Add(Card(card));
+            sp.Children.Add(Section("Benchmark"));
+            benchHelp = Note(BenchHelp()); sp.Children.Add(Card(benchHelp));
             ShowHotkeys();
         }
         void Say(string text, bool warn) { if (hkMsg == null) return; hkMsg.Text = text ?? ""; hkMsg.Foreground = warn ? B("#F0BE5A") : (Brush)FindResource("Muted"); }
@@ -1205,7 +1306,11 @@ namespace HallowOverlay
             foreach (var a in HotkeySet.Actions)
             {
                 TextBox box; if (hkBoxes.TryGetValue(a.Id, out box) && capturing != a.Id) { var t = keys.Text(a.Id); box.Text = t.Length == 0 ? "Off" : t; box.Foreground = t.Length == 0 ? (Brush)FindResource("Muted") : (Brush)FindResource("Text"); }
-                TextBlock n; if (hkNotes.TryGetValue(a.Id, out n)) n.Text = keyFails.ContainsKey(a.Id) ? "Taken by another app - not working" : a.Default != "" && keys.Text(a.Id) != a.Default && keys.Text(a.Id) != "" ? "default " + a.Default : "";
+                TextBlock n; if (hkNotes.TryGetValue(a.Id, out n))
+                {
+                    n.Text = keyFails.ContainsKey(a.Id) ? "Taken by another app - not working" : a.Default != "" && keys.Text(a.Id) != a.Default && keys.Text(a.Id) != "" ? "default " + a.Default : "";
+                    n.Foreground = keyFails.ContainsKey(a.Id) ? B("#F0BE5A") : (Brush)FindResource("Muted"); n.Visibility = n.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+                }
             }
             if (hkMsg != null && hkMsg.Text.Length == 0 && keyFails.Count > 0) Say(string.Join(" ", keyFails.Values), true);
             if (benchHelp != null) benchHelp.Text = BenchHelp();
@@ -1269,6 +1374,13 @@ namespace HallowOverlay
             preview.Child = Fit(Panel.Build(S, x, "Delta Force", TimeSpan.FromMinutes(42)));
             state.Text = "Waiting for a game - it appears by itself when one starts.";
             Snap.Save(this, System.IO.Path.Combine(dir, "settings.png"), 760, 0);
+            Snap.Save(this, System.IO.Path.Combine(dir, "settings-narrow.png"), 640, 0);   // 1.25: the window's minimum width
+            Snap.Save(this, System.IO.Path.Combine(dir, "settings-window.png"), 760, 700);  // what the window shows when it opens
+            foreach (var pg in new[] { "stats", "general" })
+            {
+                ShowTab(pg); Snap.Save(this, System.IO.Path.Combine(dir, "settings-" + pg + ".png"), 760, 0); Snap.Save(this, System.IO.Path.Combine(dir, "settings-" + pg + "-narrow.png"), 640, 0);
+            }
+            ShowTab("panel");
             var w = new Window { Background = Brushes.Transparent, Content = Panel.Build(S, x, "Delta Force", TimeSpan.FromMinutes(42)), FontFamily = new FontFamily("Segoe UI") };
             Snap.Save(w, System.IO.Path.Combine(dir, "panel.png"), 760, 0);
             state.Text = ExclusiveNote("Delta Force"); state.Foreground = B("#F0BE5A");
@@ -1277,7 +1389,7 @@ namespace HallowOverlay
             Action<string, FrameworkElement, double> one = (name, el, width) => Snap.Save(new Window { Background = Brushes.Transparent, Content = el, FontFamily = new FontFamily("Segoe UI") }, System.IO.Path.Combine(dir, name), width, 0);
             one("flash.png", Panel.Build(S, x, "Delta Force", TimeSpan.FromMinutes(42), "Clip saved", false, false), 760);
             serverInfo.Text = Describe(IPAddress.Parse("203.0.113.7"), new ServerNames.Info { Code = "FRA", City = "Frankfurt", Host = "fra1-gs7.example.net" }, "hop", 2);
-            Snap.Save(this, System.IO.Path.Combine(dir, "settings-server.png"), 760, 0);
+            ShowTab("stats"); Snap.Save(this, System.IO.Path.Combine(dir, "settings-server.png"), 760, 0); ShowTab("panel");
             one("remind-only.png", Panel.Build(S, x, null, null, "Time for a break - you've played 2 hours", true, true), 760);
             // 1.3: loss and jitter, only-when-wrong, a game's own look in the settings
             var y = x.Copy(); y.LossPct = 3.3; y.JitterMs = 12; y.PingMs = 96; y.GpuTemp = 84; y.MicMuted = false;
@@ -1299,6 +1411,7 @@ namespace HallowOverlay
             preview.Child = Fit(Panel.Build(pl, x, "Delta Force", TimeSpan.FromMinutes(42)));
             state.Text = "Showing over Delta Force."; state.Foreground = (Brush)FindResource("Muted");
             Snap.Save(this, System.IO.Path.Combine(dir, "settings-pergame.png"), 760, 0);
+            ShowTab("stats"); Snap.Save(this, System.IO.Path.Combine(dir, "settings-pergame-stats.png"), 760, 0); ShowTab("panel");
             forBox.SelectedIndex = 2;   // Deadlock: uses the normal look (greyed out)
             Snap.Save(this, System.IO.Path.Combine(dir, "settings-pergame-off.png"), 760, 0);
             // 1.7: match summary flash and the Match history window
@@ -1328,7 +1441,7 @@ namespace HallowOverlay
                 ly.Row = false; one("layout-column.png", Panel.Build(ly, lx, "Delta Force", TimeSpan.FromMinutes(42)), 340);
                 ly.Row = true; Snap.Save(new LayoutWindow(ly, "Delta Force", () => { }), System.IO.Path.Combine(dir, "layout-editor.png"), 720, 0);
             }
-            SnapHotkeys(dir); Snap.Save(this, System.IO.Path.Combine(dir, "settings-hotkeys.png"), 760, 0);
+            SnapHotkeys(dir); ShowTab("hotkeys"); Snap.Save(this, System.IO.Path.Combine(dir, "settings-hotkeys.png"), 760, 0); Snap.Save(this, System.IO.Path.Combine(dir, "settings-hotkeys-narrow.png"), 640, 0); ShowTab("panel");
             {   // 1.15: the position section, a screen that isn't connected, and move mode
                 forBox.SelectedIndex = 0; BuildLook(); AlignPreview(S); preview.Child = Fit(Panel.Build(S, x, "Delta Force", TimeSpan.FromMinutes(42))); Snap.Save(this, System.IO.Path.Combine(dir, "settings-position.png"), 760, 0);
                 S.Screen = @"\\.\DISPLAY3"; S.ScreenId = "MON-C"; S.ScreenName = "Screen 3"; S.Anchor = "bc"; S.OffY = -0.02; S.Margin = 24; BuildLook(); AlignPreview(S); state.Text = "Waiting for a game - it appears by itself when one starts.";
@@ -1367,6 +1480,8 @@ namespace HallowOverlay
                 one("replay-saved.png", Panel.Build(S, ax, "Delta Force", TimeSpan.FromMinutes(42), ClipsLink.Text, false, false), 1300);
             }
             Snap.Save(new CrashNotice(System.IO.Path.Combine(Crash.Dir, "2026-11-19 20-14-03.txt")), System.IO.Path.Combine(dir, "crash-notice.png"), 470, 0);
+            Snap.Save(new WhatsNewWindow(WhatsNew.Since(WhatsNew.Notes[2].Item1)), System.IO.Path.Combine(dir, "whatsnew.png"), 560, 0);   // 1.25: the two newest versions
+            Snap.Save(new MatchHistoryWindow(fake, true), System.IO.Path.Combine(dir, "history-narrow.png"), 720, 520);
             S.Row = false; x.MicMuted = false;
             var w2 = new Window { Background = Brushes.Transparent, Content = Panel.Build(S, x, "Delta Force", TimeSpan.FromMinutes(42)), FontFamily = new FontFamily("Segoe UI") };
             Snap.Save(w2, System.IO.Path.Combine(dir, "column.png"), 220, 0);

@@ -26,8 +26,10 @@ namespace HallowOverlay
             { "Back up everything", "floppy-disk" }, { "Back up", "floppy-disk" }, { "Restore", "clock-rotate-left" }, { "Restore this", "clock-rotate-left" },
             { "Open folder", "folder-open" }, { "Open the vault", "folder-open" }, { "Add folder", "plus" }, { "Turn off", "power-off" }, { "Turn on", "power-off" },
             { "Refresh", "arrows-rotate" }, { "Settings", "gear" }, { "Change...", "pen" }, { "Cancel", "xmark" }, { "x", "xmark" }, { "OK", "check" },
+            { "More", "ellipsis" }, { "Match history", "clock-rotate-left" }, { "Check for updates", "arrows-rotate" }, { "Reset position", "arrows-rotate" },   // 1.25
+            { "Reset to defaults", "arrows-rotate" }, { "Reset layout", "arrows-rotate" }, { "Done moving", "check" }, { "All release notes", "arrow-up-right-from-square" },
         };
-        static readonly string[][] Prefixes = { };
+        static readonly string[][] Prefixes = { new[] { "Move it", "expand" }, new[] { "Layout editor", "sliders" }, new[] { "Update to", "download" } };
         public static string ForLabel(string label)
         {
             if (string.IsNullOrEmpty(label)) return null;

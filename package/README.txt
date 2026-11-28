@@ -5,6 +5,13 @@ HOW TO INSTALL
 2. Right-click the zip > Extract All
 3. Double-click INSTALL.bat (no admin needed)
 
+WHAT'S NEW IN 1.25
+- A cleaner, calmer look matching Hallow Hub: the settings sit in tabs (Panel, Stats,
+  Hotkeys), Overlay's own options are under the gear, and match history, benchmarks,
+  logs and updates are in the ... menu. Light and dark both.
+- The stats to show are grouped into Performance, Network and Session.
+- The in-game panel keeps its dark see-through backdrop, with a softer edge.
+
 WHAT'S NEW IN 1.24
 - Frame-time graph: a dashed amber line shows your 1% low, with the number next to it.
 - Gear battery chips sit together as small pills - amber or red when low, a plug when a
