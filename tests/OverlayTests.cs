@@ -38,6 +38,7 @@ namespace HallowOverlay.Tests
             Environment.SetEnvironmentVariable("HALLOW_GEAR_DIR", Path.Combine(Dir, "gear"));
             Environment.SetEnvironmentVariable("HALLOW_MIXER_DIR", Path.Combine(Dir, "mixer"));
             Environment.SetEnvironmentVariable("HALLOW_CLIPS_DIR", Path.Combine(Dir, "clips"));
+            Environment.SetEnvironmentVariable("HALLOW_CLOCK_DIR", Path.Combine(Dir, "clock"));   // 1.26
             Environment.SetEnvironmentVariable("HALLOW_THEME_FILE", Path.Combine(Dir, "theme.json"));
             Environment.SetEnvironmentVariable("HALLOW_HUB_PIPE", "HallowOverlayTest.FakeHub." + Process.GetCurrentProcess().Id);
             Environment.SetEnvironmentVariable("HALLOW_SYSTEM_LIGHT", "0");
@@ -64,6 +65,9 @@ namespace HallowOverlay.Tests
                 Suite("update prompt", UpdateText);
                 Suite("settings migration", Migration);
                 Suite("what's new", WhatsNewTests);
+                Suite("hallow clock status.json reader (1.26)", ClockReader);
+                Suite("hallow clock line on the panel (1.26)", ClockPanel);
+                Suite("hallow clock cross check (1.26, real Clock in test mode)", ClockCross);
             }
             if (link) Suite("test copy over the family pipe", TestCopy);
             try { Directory.Delete(Dir, true); } catch { }

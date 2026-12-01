@@ -3,6 +3,7 @@
 #   .\build.ps1 -Tests   also tests\OverlayTests.exe (1.24: stats formatting, the frame-time graph, position memory, Gear's status.json,
 #                        now playing / ad muted, Clips' replay, Hub's notify lines, the game hold, light / dark, the update text,
 #                        settings migration, and a test copy over the family pipe). Nothing is shown on screen.
+#                        1.26: Hallow Clock's line (status.json reader, the countdown, the panel item; a cross check with ..\HallowClock's exe in its test mode when it's built).
 param([switch]$Tests)
 $ErrorActionPreference = 'Stop'
 $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"

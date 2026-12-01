@@ -13,6 +13,7 @@ namespace HallowOverlay
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("1.26", new[] { "Hallow Clock on the panel: the timer that ends next counts down (m:ss), \"Time's up\" when one rings, and an alarm due within the hour - numbers only, never a timer's name (Show > Hallow Clock timer, on)" }),
             Tuple.Create("1.25", new[] { "A cleaner, calmer look matching Hallow Hub: the settings sit in tabs (Panel, Stats, Hotkeys), Overlay's own options are under the gear, and match history, benchmarks, logs and updates are in the \u22ef menu", "Quieter buttons and choices, cards instead of lines, slim scroll bars, and the stats to show grouped into Performance, Network and Session - in light and dark", "The in-game panel keeps its dark see-through backdrop (readable over any game), with a softer edge" }),
             Tuple.Create("1.24", new[] { "Frame-time graph: a dashed amber line shows your 1% low, with the number next to it (Show > Frame-time graph)", "Gear battery chips sit together as small pills - amber or red when low, a plug when a device is on its cable, ~ when Gear estimated the level", "\"Ad muted\" in now playing while Hallow Mixer mutes a Spotify ad, and \"Replay saved\" from Hallow Clips" }),
             Tuple.Create("1.23.1", new[] { "Percentages read 45% instead of 45 %" }),

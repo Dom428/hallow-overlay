@@ -30,7 +30,7 @@ namespace HallowOverlay
             Tuple.Create("game", "Game name", false), Tuple.Create("session", "Session time", false), Tuple.Create("fps", "FPS", true), Tuple.Create("graph", "Frame-time graph", false),
             Tuple.Create("cpu", "CPU", true), Tuple.Create("gpu", "GPU load", true), Tuple.Create("gputemp", "GPU temperature", true), Tuple.Create("clocks", "GPU clocks", true),
             Tuple.Create("power", "GPU power", true), Tuple.Create("vram", "VRAM", true), Tuple.Create("ram", "RAM", true), Tuple.Create("ping", "Ping", true),
-            Tuple.Create("server", "Game server", true), Tuple.Create("traffic", "Game traffic", false), Tuple.Create("nowplaying", "Now playing", false), Tuple.Create("clock", "Clock", false) };
+            Tuple.Create("server", "Game server", true), Tuple.Create("traffic", "Game traffic", false), Tuple.Create("nowplaying", "Now playing", false), Tuple.Create("timer", "Hallow Clock timer", false), Tuple.Create("clock", "Clock", false) };   // 1.26: timer
         public static readonly string[] Colors = { "#ECE8F4", "#A98BE0", "#7DD3FC", "#4ADE80", "#FACC15", "#FB923C", "#F472B6", "#94A3B8" };
 
         // the look's styles in order, with any stat it doesn't mention yet added at its normal place

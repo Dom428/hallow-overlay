@@ -5,6 +5,11 @@ HOW TO INSTALL
 2. Right-click the zip > Extract All
 3. Double-click INSTALL.bat (no admin needed)
 
+WHAT'S NEW IN 1.26
+- Hallow Clock on the panel: the next timer counts down, "Time's up" when one rings, and
+  an alarm due within the hour. Numbers only - never a timer's name. Turn it off under
+  Stats > Show > Hallow Clock timer.
+
 WHAT'S NEW IN 1.25
 - A cleaner, calmer look matching Hallow Hub: the settings sit in tabs (Panel, Stats,
   Hotkeys), Overlay's own options are under the gear, and match history, benchmarks,

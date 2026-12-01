@@ -22,14 +22,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Overlay")]
 [assembly: AssemblyProduct("Hallow Overlay")]
 [assembly: AssemblyDescription("A see-through stats panel over your games")]
-[assembly: AssemblyVersion("1.25.0.0")]
-[assembly: AssemblyFileVersion("1.25.0.0")]
+[assembly: AssemblyVersion("1.26.0.0")]
+[assembly: AssemblyFileVersion("1.26.0.0")]
 
 namespace HallowOverlay
 {
     public static class Program
     {
-        public const string Version = "1.25";
+        public const string Version = "1.26";
         [DllImport("kernel32.dll")] static extern bool AttachConsole(int pid);
         [DllImport("kernel32.dll")] static extern IntPtr GetStdHandle(int n);
         [STAThread]
@@ -152,7 +152,7 @@ namespace HallowOverlay
         public static FrameworkElement Build(OverlaySettings s, Sample x, string game, TimeSpan? session, string msg, bool strong, bool msgOnly)
         {
             var k = s.Scale; var items = new List<KeyValuePair<string, FrameworkElement>>();
-            if (msgOnly) { s = new OverlaySettings { Scale = s.Scale, Row = s.Row, Opacity = s.Opacity, MicWarn = false, Cpu = false, Gpu = false, GpuTemp = false, Ram = false, Ping = false, Clock = false, Session = false, Game = false, Fps = false, NowPlaying = false, Server = false, Traffic = false }; }
+            if (msgOnly) { s = new OverlaySettings { Scale = s.Scale, Row = s.Row, Opacity = s.Opacity, MicWarn = false, Cpu = false, Gpu = false, GpuTemp = false, Ram = false, Ping = false, Clock = false, Session = false, Game = false, Fps = false, NowPlaying = false, Server = false, Traffic = false, ClockTimer = false }; }
             bool bad = s.OnlyBad;   // only stats that are in trouble (and the MIC MUTED warning / messages)
             var styles = Stats.Ordered(s); double tf = Stats.TextFactor(s.TextSize);
             // id, icon, normal label, the value, 0 fine / 1 amber / 2 red
@@ -223,6 +223,7 @@ namespace HallowOverlay
             }
             if (s.Traffic && x.UpKbps >= 0) item("traffic", "arrow-right-arrow-left", "", "\u2191" + x.UpKbps.ToString("0") + "  \u2193" + x.DownKbps.ToString("0") + " kbps", 0);
             if (s.NowPlaying && !string.IsNullOrEmpty(x.NowPlaying)) item("nowplaying", x.AdMuted ? "volume-xmark" : "music", "", NowPlaying.Fit(x.NowPlaying), 0);   // 1.24: "Ad muted" while Hallow Mixer mutes a Spotify ad
+            if (s.ClockTimer && !string.IsNullOrEmpty(x.ClockText)) item("timer", x.ClockIcon ?? "hourglass-half", "", x.ClockText, x.ClockLevel);   // 1.26: Hallow Clock's next countdown
             if (s.Clock) item("clock", "clock", "", DateTime.Now.ToString("HH:mm"), 0);
             // 1.22: Hallow Gear - a compact chip per device (its battery, a bolt while it charges), and Gear's held low-battery alert as one quiet line.
             // 1.24: the chips sit together in one row of small pills (also in a column panel), amber / red tinted when low
@@ -734,6 +735,8 @@ namespace HallowOverlay
             var gs = GearLink.Read(DateTime.Now);
             x.Gear = GearLink.Chips(gs, GearLink.Mode(S.GearChips));
             x.GearAlert = GearLink.HeldAlert(gs, cur != null); x.GearAlertLevel = GearLink.HeldLevel(gs);
+            // 1.26: Hallow Clock's next countdown (its status.json, looked at once a second at most; counted down here between its writes)
+            ClockLink.Fill(x, ClockLink.Read(DateTime.Now), DateTime.UtcNow);
             // 1.24: "Replay saved" when Hallow Clips' status.json says so (only if Clips didn't already flash it over the pipe)
             if ((msg == null || DateTime.Now >= msgUntil) && clipsWatch.Check(DateTime.Now) && (DateTime.Now - clipsFlashAt).TotalSeconds > 10) { ShowMessage(ClipsLink.Text, false); return; }
             // match summary: one per game session
@@ -1075,7 +1078,7 @@ namespace HallowOverlay
                 w("CPU", T.Cpu, v => T.Cpu = v), w("GPU load", T.Gpu, v => T.Gpu = v), w("GPU temperature", T.GpuTemp, v => T.GpuTemp = v),
                 w("GPU clocks", T.GpuClocks, v => T.GpuClocks = v), w("GPU power", T.GpuPower, v => T.GpuPower = v), w("VRAM", T.Vram, v => T.Vram = v), w("RAM", T.Ram, v => T.Ram = v) });
             group("Network", new[] { w("Ping", T.Ping, v => T.Ping = v), w("Packet loss and jitter", T.LossJitter, v => T.LossJitter = v), w("Game server", T.Server, v => T.Server = v), w("Game traffic (up / down)", T.Traffic, v => T.Traffic = v) });
-            group("Session", new[] { w("MIC MUTED warning", T.MicWarn, v => T.MicWarn = v), w("Session time", T.Session, v => T.Session = v), w("Clock", T.Clock, v => T.Clock = v), w("Game name", T.Game, v => T.Game = v), w("Now playing", T.NowPlaying, v => T.NowPlaying = v) });
+            group("Session", new[] { w("MIC MUTED warning", T.MicWarn, v => T.MicWarn = v), w("Session time", T.Session, v => T.Session = v), w("Clock", T.Clock, v => T.Clock = v), w("Game name", T.Game, v => T.Game = v), w("Now playing", T.NowPlaying, v => T.NowPlaying = v), w("Hallow Clock timer", T.ClockTimer, v => T.ClockTimer = v) });
             statsHost.Children.Add(Card(pick));
             statsHost.Children.Add(Section("Layout"));
             var lay = new StackPanel();
@@ -1478,6 +1481,22 @@ namespace HallowOverlay
                 var ax = x.Copy(); ax.MicMuted = false; ax.NowPlaying = NowPlaying.AdMutedText; ax.AdMuted = true;
                 one("nowplaying-admuted.png", Panel.Build(S, ax, "Delta Force", TimeSpan.FromMinutes(42)), 1100);
                 one("replay-saved.png", Panel.Build(S, ax, "Delta Force", TimeSpan.FromMinutes(42), ClipsLink.Text, false, false), 1300);
+            }
+            {   // 1.26: Hallow Clock's line - a countdown (one more running), "Time's up", an alarm within the hour, and in a column panel
+                var now = new DateTime(2026, 11, 30, 20, 0, 0, DateTimeKind.Utc); var epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+                Func<double, long> at = min => (long)(now.AddMinutes(min) - epoch).TotalMilliseconds;
+                var cx = x.Copy(); cx.MicMuted = false;
+                Action<string, ClockStatus, OverlaySettings, double> clk = (name, cs, look, width) =>
+                {
+                    var l = ClockLink.Line(cs, now, TimeZoneInfo.Utc);
+                    cx.ClockText = l == null ? null : l.Text; cx.ClockIcon = l == null ? null : l.Icon; cx.ClockLevel = l == null ? 0 : l.Level;
+                    one(name, Panel.Build(look, cx, "Delta Force", TimeSpan.FromMinutes(42)), width);
+                };
+                clk("clock-countdown.png", new ClockStatus { Running = true, NextTimerEndsUnixMs = at(17.8), TimersRunning = 2 }, S, 1300);
+                clk("clock-timesup.png", new ClockStatus { Running = true, RingingTimers = 1, Ringing = 1 }, S, 1300);
+                clk("clock-alarm.png", new ClockStatus { Running = true, NextAlarmUnixMs = at(30) }, S, 1300);
+                var cc = S.LookCopy(); cc.Row = false;
+                clk("clock-column.png", new ClockStatus { Running = true, NextTimerEndsUnixMs = at(4.2), TimersRunning = 1 }, cc, 300);
             }
             Snap.Save(new CrashNotice(System.IO.Path.Combine(Crash.Dir, "2026-11-19 20-14-03.txt")), System.IO.Path.Combine(dir, "crash-notice.png"), 470, 0);
             Snap.Save(new WhatsNewWindow(WhatsNew.Since(WhatsNew.Notes[2].Item1)), System.IO.Path.Combine(dir, "whatsnew.png"), 560, 0);   // 1.25: the two newest versions
