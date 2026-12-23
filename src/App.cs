@@ -22,14 +22,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Overlay")]
 [assembly: AssemblyProduct("Hallow Overlay")]
 [assembly: AssemblyDescription("A see-through stats panel over your games")]
-[assembly: AssemblyVersion("1.27.0.0")]
-[assembly: AssemblyFileVersion("1.27.0.0")]
+[assembly: AssemblyVersion("1.28.0.0")]
+[assembly: AssemblyFileVersion("1.28.0.0")]
 
 namespace HallowOverlay
 {
     public static class Program
     {
-        public const string Version = "1.27";
+        public const string Version = "1.28";
         [DllImport("kernel32.dll")] static extern bool AttachConsole(int pid);
         [DllImport("kernel32.dll")] static extern IntPtr GetStdHandle(int n);
         [STAThread]
@@ -152,11 +152,20 @@ namespace HallowOverlay
             }
             return group.Children.Count == 0 ? null : group;
         }
+        public const string HushedText = "Hushed";
+        public static FrameworkElement HushBadge(double k, bool row)
+        {
+            var sp = new StackPanel { Orientation = Orientation.Horizontal };
+            var ic = Icons.Make("volume-xmark", 11 * k, B("#C9B6F2")); ic.Margin = new Thickness(0, 0, 6 * k, 0); ic.VerticalAlignment = VerticalAlignment.Center; sp.Children.Add(ic);
+            sp.Children.Add(new TextBlock { Text = HushedText, FontSize = 12 * k, FontWeight = FontWeights.SemiBold, Foreground = B("#ECE8F4"), VerticalAlignment = VerticalAlignment.Center });
+            return new Border { Background = new SolidColorBrush(Color.FromArgb(70, 0xA9, 0x8B, 0xE0)), CornerRadius = new CornerRadius(7 * k), Padding = new Thickness(8 * k, 2 * k, 9 * k, 2 * k), Child = sp, Tag = "hushed",
+                VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Margin = row ? new Thickness(0, 0, 10 * k, 0) : new Thickness(0, 0, 0, 6 * k) };
+        }
         // msg: a short message from another Hallow app (flash, or a stronger remind); msgOnly: show just the message
         public static FrameworkElement Build(OverlaySettings s, Sample x, string game, TimeSpan? session, string msg, bool strong, bool msgOnly)
         {
             var k = s.Scale; var items = new List<KeyValuePair<string, FrameworkElement>>();
-            if (msgOnly) { s = new OverlaySettings { Scale = s.Scale, Row = s.Row, Opacity = s.Opacity, MicWarn = false, Cpu = false, Gpu = false, GpuTemp = false, Ram = false, Ping = false, Clock = false, Session = false, Game = false, Fps = false, NowPlaying = false, Server = false, Traffic = false, ClockTimer = false }; }
+            if (msgOnly) { s = new OverlaySettings { Scale = s.Scale, Row = s.Row, Opacity = s.Opacity, MicWarn = false, Cpu = false, Gpu = false, GpuTemp = false, Ram = false, Ping = false, Clock = false, Session = false, Game = false, Fps = false, NowPlaying = false, Server = false, Traffic = false, ClockTimer = false, HushBadge = false, ClipsRec = false }; }
             bool bad = s.OnlyBad;   // only stats that are in trouble (and the MIC MUTED warning / messages)
             var styles = Stats.Ordered(s); double tf = Stats.TextFactor(s.TextSize);
             // id, icon, normal label, the value, 0 fine / 1 amber / 2 red
@@ -169,7 +178,7 @@ namespace HallowOverlay
                 var lbl = st != null && st.Label != null ? st.Label : label;
                 if (id == "fps" && st != null && st.Label != null) value = value.Replace(" FPS", "");
                 var sp = new StackPanel { Orientation = Orientation.Horizontal, Margin = s.Row ? new Thickness(0, 0, 14 * k, 0) : new Thickness(0, 1, 0, 1) };
-                var ic = Icons.Make(icon, 12 * k, B(level == 0 ? own ?? "#A98BE0" : col)); ic.Margin = new Thickness(0, 0, 6 * k, 0); ic.VerticalAlignment = VerticalAlignment.Center;
+                var ic = Icons.Make(icon, 12 * k, B(icon == ClipsReplay.RecIcon ? "#FF6B6B" : level == 0 ? own ?? "#A98BE0" : col)); ic.Margin = new Thickness(0, 0, 6 * k, 0); ic.VerticalAlignment = VerticalAlignment.Center;
                 sp.Children.Add(ic);
                 sp.Children.Add(new TextBlock { Text = (lbl.Length > 0 ? lbl + " " : "") + value, FontSize = 13 * k * tf, FontWeight = FontWeights.SemiBold, Foreground = B(col), VerticalAlignment = VerticalAlignment.Center });
                 if (st != null && st.Graph)
@@ -229,6 +238,7 @@ namespace HallowOverlay
             if (s.NowPlaying && !string.IsNullOrEmpty(x.NowPlaying)) item("nowplaying", x.AdMuted ? "volume-xmark" : "music", "", NowPlaying.Fit(x.NowPlaying), 0);   // 1.24: "Ad muted" while Hallow Mixer mutes a Spotify ad
             if (s.ClockTimer && !string.IsNullOrEmpty(x.ClockText)) item("timer", x.ClockIcon ?? "hourglass-half", "", x.ClockText, x.ClockLevel);   // 1.26: Hallow Clock's next countdown
             if (s.ClockTimer && !string.IsNullOrEmpty(x.SleepText)) item("sleep", "moon", "", x.SleepText, x.SleepLevel);   // 1.27: Hallow Clock 1.6's sleep timer (the same switch)
+            if (s.ClipsRec && !string.IsNullOrEmpty(x.ClipsText)) item("clips", x.ClipsIcon ?? ClipsReplay.RecIcon, "", x.ClipsText, 0);   // 1.28: Hallow Clips' instant replay (a red dot)
             if (s.Clock) item("clock", "clock", "", DateTime.Now.ToString("HH:mm"), 0);
             // 1.22: Hallow Gear - a compact chip per device (its battery, a bolt while it charges), and Gear's held low-battery alert as one quiet line.
             // 1.24: the chips sit together in one row of small pills (also in a column panel), amber / red tinted when low
@@ -258,6 +268,8 @@ namespace HallowOverlay
                 wp.Children.Add(new TextBlock { Text = "MIC MUTED", FontSize = 13 * k, FontWeight = FontWeights.Bold, Foreground = Brushes.White });
                 warn.Child = wp; outer.Children.Add(warn);
             }
+            // 1.28: a small quiet badge while Hallow Mixer hushes everything but Chat (not a warning: lilac, not red; also when only-bad)
+            if (s.HushBadge && x.Hushed) outer.Children.Add(HushBadge(k, s.Row));
             if (items.Count > 0) outer.Children.Add(list);
             if (outer.Children.Count == 0) return new Border();
             var a = (byte)(Math.Max(0.2, Math.Min(1, s.Opacity)) * 255);
@@ -490,6 +502,7 @@ namespace HallowOverlay
                 case "quit":
                     var qt = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) }; qt.Tick += (s, e) => { qt.Stop(); Quit(); }; qt.Start();   // after the reply is sent
                     return "ok";
+                case "hush": AskHush(arg); return "ok";   // 1.28: scripts / Hub: "hush", "hush on", "hush off" - passed to Hallow Mixer
                 case "game-on":
                 case "game-off":
                     if (arg.Length == 0) return "error no game name";
@@ -510,6 +523,7 @@ namespace HallowOverlay
             l.Add(new Dictionary<string, object> { { "id", "history" }, { "label", "Match history" } });
             l.Add(new Dictionary<string, object> { { "id", "move" }, { "label", ov.Moving ? "Done moving the overlay" : "Move the overlay (drag to place)" }, { "checked", ov.Moving } });
             l.Add(new Dictionary<string, object> { { "id", "test" }, { "label", "Test the overlay over your game" } });   // 1.27
+            if (sampler.Latest.MixerOn) l.Add(new Dictionary<string, object> { { "id", "hush" }, { "label", "Hush everything but Chat" }, { "checked", sampler.Latest.Hushed } });   // 1.28: only while Hallow Mixer runs
             l.Add(new Dictionary<string, object> { { "id", "-" } });
             l.Add(new Dictionary<string, object> { { "id", "settings" }, { "label", "Settings" } });
             return l;
@@ -525,6 +539,7 @@ namespace HallowOverlay
                 case "bench": ToggleBench(); return "ok";
                 case "move": return ToggleMove(true, null);   // a menu click or the hotkey: the user asked for it
                 case "test": StartPanelTest(); return "ok";   // 1.27: the real panel for 10 s with a "Test" message
+                case "hush": AskHush(""); return "ok";   // 1.28: toggled in Hallow Mixer (its pipe); the panel says what happened
                 default: return "error unknown item";
             }
         }
@@ -602,6 +617,18 @@ namespace HallowOverlay
                 { "screen", s == null ? p.Screen : s.Device }, { "screenName", s == null ? "" : s.Name }, { "screenFound", ov.LastScreenFound }, { "ownSpot", p.OwnSpot },
                 { "x", r.IsEmpty ? 0 : r.X }, { "y", r.IsEmpty ? 0 : r.Y }, { "width", r.IsEmpty ? 0 : r.Width }, { "height", r.IsEmpty ? 0 : r.Height }, { "moving", ov.Moving }, { "clickThrough", ov.IsClickThrough } };
         }
+        // 1.28: Hush - asks Hallow Mixer over its own pipe (off the UI thread; Mixer answers within a second), then flashes what Mixer did
+        // and shows the badge at once (Mixer's API confirms it a moment later). Overlay never mutes anything itself.
+        void AskHush(string arg)
+        {
+            if (Snap.On) return;
+            new Thread(() =>
+            {
+                string reply = null; try { reply = HushLink.Send(arg); } catch { }
+                var h = HushLink.Hushed(reply); if (h.HasValue) sampler.Replied(h);
+                Dispatcher.BeginInvoke(new Action(() => { if (!exiting) ShowMessage(HushLink.Message(reply), false, 2.5); }));
+            }) { IsBackground = true, Name = "overlay hush" }.Start();
+        }
         // 1.27: "Test the overlay over your game" - the whole panel for 10 s (even hidden or with no game), a "Test" message, sample lines
         DateTime testUntil = DateTime.MinValue;
         void StartPanelTest()
@@ -669,6 +696,7 @@ namespace HallowOverlay
                 { "visible", ov.IsVisible }, { "offGames", S.OffGames.ToArray() }, { "hallowIcon", hub.Hosted }, { "matches", matches.Take(5).Select(m => m.Short()).ToArray() }, { "lastCrash", LastCrashIso() }, { "hotkeys", HotkeySet.Actions.ToDictionary(a => a.Id, a => (object)(keys == null ? a.Default : keys.Text(a.Id))) }, { "position", PositionInfo() } };
             if (live != null) d["live"] = live;
             if (testMode) d["testMessage"] = lastMessage;   // Hallow Remote's Live stats tab
+            if (testMode) { var lx = sampler.Latest; d["testHushed"] = lx.Hushed; var cv = ClipsReplay.Line(ClipsReplay.Read(DateTime.Now)); d["testClips"] = cv == null ? null : cv.Text; }   // 1.28: what the badge / Clips line would show
             return Link.Json(d);
         }
         static string LastCrashIso() { var l = Crash.Last(); return l == null ? null : l.Value.ToString("s"); }
@@ -758,6 +786,8 @@ namespace HallowOverlay
             x.GearAlert = GearLink.HeldAlert(gs, cur != null); x.GearAlertLevel = GearLink.HeldLevel(gs);
             // 1.26: Hallow Clock's next countdown (its status.json, looked at once a second at most; counted down here between its writes)
             ClockLink.Fill(x, ClockLink.Read(DateTime.Now), DateTime.UtcNow);
+            // 1.28: Hallow Clips' instant replay (its status.json every 3 s at most, only while Clips' pipe is there)
+            var cv = ClipsReplay.Line(ClipsReplay.Read(DateTime.Now)); x.ClipsText = cv == null ? null : cv.Text; x.ClipsIcon = cv == null ? null : cv.Icon;
             bool testing = PanelTest.On(testUntil, DateTime.Now);   // 1.27: "Test the overlay" - sample Gear / Clock lines where nothing real is
             if (testing) PanelTest.Fill(x, GearLink.Mode(S.GearChips), S.LookFor(game).ClockTimer);
             // 1.24: "Replay saved" when Hallow Clips' status.json says so (only if Clips didn't already flash it over the pipe)
@@ -1103,7 +1133,7 @@ namespace HallowOverlay
                 w("CPU", T.Cpu, v => T.Cpu = v), w("GPU load", T.Gpu, v => T.Gpu = v), w("GPU temperature", T.GpuTemp, v => T.GpuTemp = v),
                 w("GPU clocks", T.GpuClocks, v => T.GpuClocks = v), w("GPU power", T.GpuPower, v => T.GpuPower = v), w("VRAM", T.Vram, v => T.Vram = v), w("RAM", T.Ram, v => T.Ram = v) });
             group("Network", new[] { w("Ping", T.Ping, v => T.Ping = v), w("Packet loss and jitter", T.LossJitter, v => T.LossJitter = v), w("Game server", T.Server, v => T.Server = v), w("Game traffic (up / down)", T.Traffic, v => T.Traffic = v) });
-            group("Session", new[] { w("MIC MUTED warning", T.MicWarn, v => T.MicWarn = v), w("Session time", T.Session, v => T.Session = v), w("Clock", T.Clock, v => T.Clock = v), w("Game name", T.Game, v => T.Game = v), w("Now playing", T.NowPlaying, v => T.NowPlaying = v), w("Hallow Clock timers", T.ClockTimer, v => T.ClockTimer = v) });
+            group("Session", new[] { w("MIC MUTED warning", T.MicWarn, v => T.MicWarn = v), w("Session time", T.Session, v => T.Session = v), w("Clock", T.Clock, v => T.Clock = v), w("Game name", T.Game, v => T.Game = v), w("Now playing", T.NowPlaying, v => T.NowPlaying = v), w("Hallow Clock timers", T.ClockTimer, v => T.ClockTimer = v), w("Hushed badge (Hallow Mixer)", T.HushBadge, v => T.HushBadge = v), w("Hallow Clips replay", T.ClipsRec, v => T.ClipsRec = v) });   // 1.28: hush, clips
             statsHost.Children.Add(Card(pick));
             statsHost.Children.Add(Section("Layout"));
             var lay = new StackPanel();
@@ -1383,6 +1413,8 @@ namespace HallowOverlay
             var move = new WF.ToolStripMenuItem("Move the overlay (drag to place)"); move.Click += (s, e) => Dispatcher.BeginInvoke(new Action(() => ToggleMove(true, null))); menu.Items.Add(move);
             var test = new WF.ToolStripMenuItem("Test the overlay over your game"); test.Click += (s, e) => Dispatcher.BeginInvoke(new Action(StartPanelTest)); menu.Items.Add(test);   // 1.27
             menu.Opening += (s, e) => { test.Text = "Test the overlay over your game" + KeyTail("test"); };
+            var hush = new WF.ToolStripMenuItem("Hush everything but Chat"); hush.Click += (s, e) => Dispatcher.BeginInvoke(new Action(() => AskHush(""))); menu.Items.Add(hush);   // 1.28
+            menu.Opening += (s, e) => { var lx = sampler.Latest; hush.Visible = lx.MixerOn; hush.Checked = lx.Hushed; hush.Text = "Hush everything but Chat (Hallow Mixer)" + KeyTail("hush"); };
             menu.Opening += (s, e) => { move.Text = (ov.Moving ? "Done moving the overlay" : "Move the overlay (drag to place)") + KeyTail("move"); move.Checked = ov.Moving; };
             menu.Items.Add(new WF.ToolStripSeparator());
             var quit = new WF.ToolStripMenuItem("Quit"); quit.Click += (s, e) => Quit(); menu.Items.Add(quit);
@@ -1539,6 +1571,16 @@ namespace HallowOverlay
                 one("r127-only-bad.png", Panel.Build(ob, nx, "Delta Force", TimeSpan.FromMinutes(42)), 1100);
                 var tx = x.Copy(); tx.MicMuted = false; PanelTest.Fill(tx, "low", true);
                 one("r127-test.png", Panel.Build(S, tx, "Delta Force", TimeSpan.FromMinutes(42), PanelTest.Text("Delta Force", false), false, false), 1700);
+            }
+            {   // 1.28: Hallow Mixer's hush badge and Hallow Clips' replay line (made-up states)
+                var hx = x.Copy(); hx.MicMuted = false; hx.Hushed = true; hx.ClipsText = ClipsReplay.Line(new ClipsState { Recording = true, Seconds = 60 }).Text; hx.ClipsIcon = ClipsReplay.RecIcon;
+                one("r128-hushed-replay.png", Panel.Build(S, hx, "Delta Force", TimeSpan.FromMinutes(42)), 1500);
+                var hm = hx.Copy(); hm.MicMuted = true; one("r128-hushed-micmuted.png", Panel.Build(S, hm, "Delta Force", TimeSpan.FromMinutes(42)), 1600);
+                var pv = ClipsReplay.Line(new ClipsState { Recording = false, PausedFor = "Discord Clips" }); var px2 = hx.Copy(); px2.Hushed = false; px2.ClipsText = pv.Text; px2.ClipsIcon = pv.Icon;
+                one("r128-clips-paused.png", Panel.Build(S, px2, "Delta Force", TimeSpan.FromMinutes(42)), 1500);
+                var hc = S.LookCopy(); hc.Row = false; one("r128-column.png", Panel.Build(hc, hm, "Delta Force", TimeSpan.FromMinutes(42)), 300);
+                var hb = S.LookCopy(); hb.OnlyBad = true; one("r128-only-bad.png", Panel.Build(hb, hx, "Delta Force", TimeSpan.FromMinutes(42)), 900);
+                var hs = S.LookCopy(); hs.Scale = 1.4; one("r128-large.png", Panel.Build(hs, hx, "Delta Force", TimeSpan.FromMinutes(42)), 2000);
             }
             Snap.Save(new CrashNotice(System.IO.Path.Combine(Crash.Dir, "2026-11-19 20-14-03.txt")), System.IO.Path.Combine(dir, "crash-notice.png"), 470, 0);
             Snap.Save(new WhatsNewWindow(WhatsNew.Since(WhatsNew.Notes[2].Item1)), System.IO.Path.Combine(dir, "whatsnew.png"), 560, 0);   // 1.25: the two newest versions

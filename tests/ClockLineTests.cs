@@ -96,7 +96,7 @@ namespace HallowOverlay.Tests
             Ok(lay.Contains("timer") && lay.IndexOf("timer") < lay.IndexOf("clock") && lay.IndexOf("timer") >= lay.IndexOf("clock") - 2, "layout: Hallow Clock timer listed before the clock (1.27: the sleep timer between them)");
             var old = new OverlaySettings { Styles = new List<StatStyle> { new StatStyle { Id = "clock" }, new StatStyle { Id = "fps" }, new StatStyle { Id = "nowplaying" } } };
             var ol = Stats.Ordered(old).Select(z => z.Id).ToList();
-            Ok(ol.Contains("timer") && ol.IndexOf("timer") == ol.IndexOf("nowplaying") + 1, "layout: an older custom order gets it after Now playing");
+            Ok(ol.Contains("timer") && ol.IndexOf("timer") > ol.IndexOf("nowplaying") && ol.IndexOf("timer") <= ol.IndexOf("nowplaying") + 2, "layout: an older custom order gets it after Now playing (1.28: the Clips replay line between them)");
             var withClock = Look0(); withClock.Clock = true; x.ClockText = "4:12"; x.ClockIcon = "hourglass-half";
             var tx = Texts(Panel.Build(withClock, x, "Delta Force", null));
             Ok(tx.IndexOf("4:12") >= 0 && tx.IndexOf("4:12") < tx.FindIndex(t => System.Text.RegularExpressions.Regex.IsMatch(t, "^\\d\\d:\\d\\d$")), "panel: the countdown before the time of day");

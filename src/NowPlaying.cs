@@ -23,6 +23,7 @@ namespace HallowOverlay
     public class MixerState
     {
         public bool MicMuted, AdMuted, HasAdField; public string Title, Artist; public bool Playing; public int Rev = -1;
+        public bool Hushed, HasHushField;   // 1.28: Mixer 3.31's "hushed" (everything but Chat muted)
         public string Line { get { return Playing ? NowPlaying.Line(Title, Artist) : null; } }
     }
 
@@ -83,6 +84,7 @@ namespace HallowOverlay
                 m.Title = t as string; m.Artist = a as string; m.Playing = B(d, "playing");
             }
             if (st.TryGetValue("spotifyAdMuted", out o)) { m.HasAdField = true; m.AdMuted = o is bool && (bool)o; }
+            if (st.TryGetValue("hushed", out o) && o is bool) { m.HasHushField = true; m.Hushed = (bool)o; }   // 1.28
             if (st.TryGetValue("rev", out o)) try { m.Rev = Convert.ToInt32(o); } catch { }
             return m;
         }
@@ -109,7 +111,15 @@ namespace HallowOverlay
         // read at most every 2 s, and only again when the file changed
         public static bool? AdMutedNow(DateTime now)
         {
-            lock (gate)
+            lock (gate) { RefreshFile(now); return fileText == null ? null : AdMutedInStatus(fileText, now); }
+        }
+        // 1.28: Mixer 3.31's "hushed" from the same file (the same 2 s cache)
+        public static bool? HushedNow(DateTime now)
+        {
+            lock (gate) { RefreshFile(now); return fileText == null ? null : HushLink.InStatus(fileText, now); }
+        }
+        static void RefreshFile(DateTime now)   // under the lock
+        {
             {
                 if ((now - readAt).TotalSeconds >= 2)
                 {
@@ -122,7 +132,6 @@ namespace HallowOverlay
                     }
                     catch { fileText = null; }
                 }
-                return fileText == null ? null : AdMutedInStatus(fileText, now);
             }
         }
         public static void Forget() { lock (gate) { fileTime = readAt = DateTime.MinValue; fileText = null; } }

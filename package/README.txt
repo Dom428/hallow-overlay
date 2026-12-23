@@ -5,6 +5,13 @@ HOW TO INSTALL
 2. Right-click the zip > Extract All
 3. Double-click INSTALL.bat (no admin needed)
 
+WHAT'S NEW IN 1.28
+- Hallow Mixer 3.31: a small "Hushed" badge on the panel while Mixer hushes everything
+  but Chat, and "Hush everything but Chat" in the tray menu, the Hallow menu or a
+  hotkey you set.
+- Hallow Clips: a small red dot and "Replay 60 s" while its instant replay runs, or
+  "Clips paused for Discord Clips". Turn either off under Stats > Show.
+
 WHAT'S NEW IN 1.27
 - Hallow Gear 1.6: each device turns amber at its own low level, and a low battery chip
   says how long is left ("18%  40 min left").

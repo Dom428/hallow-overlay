@@ -19,7 +19,8 @@ namespace HallowOverlay
         const string EarbudsPath = "F1 M0 0L0 0M512 512L512 512" +
             "M58 140A92 92 0 1 1 242 140A92 92 0 1 1 58 140Z M180 150L236 150L236 412A28 28 0 0 1 180 412Z M94 128A34 34 0 1 0 162 128A34 34 0 1 0 94 128Z" +
             "M270 140A92 92 0 1 1 454 140A92 92 0 1 1 270 140Z M276 150L332 150L332 412A28 28 0 0 1 276 412Z M350 128A34 34 0 1 0 418 128A34 34 0 1 0 350 128Z";
-        static Icons() { Data["earbuds"] = EarbudsPath; }
+        const string RecPath = "F1 M0 0L0 0M512 512L512 512 M126 256A130 130 0 1 1 386 256A130 130 0 1 1 126 256Z";   // 1.28: a plain dot (Hallow Clips recording)
+        static Icons() { Data["earbuds"] = EarbudsPath; Data["rec"] = RecPath; }
 
         // exact label -> icon
         static readonly Dictionary<string, string> Labels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) {

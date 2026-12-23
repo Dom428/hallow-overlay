@@ -5,6 +5,7 @@
 #                        settings migration, and a test copy over the family pipe). Nothing is shown on screen.
 #                        1.26: Hallow Clock's line (status.json reader, the countdown, the panel item; a cross check with ..\HallowClock's exe in its test mode when it's built).
 #                        1.27: Gear 1.6 / Clock 1.6 fields, Test it over my game, the TCP-table server guess (made-up rows), the FPS source.
+#                        1.28: Mixer 3.31 hush (badge, the pipe reply, a fake Mixer pipe), Clips 1.18 replay state.
 param([switch]$Tests)
 $ErrorActionPreference = 'Stop'
 $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"

@@ -41,6 +41,8 @@ namespace HallowOverlay.Tests
             Environment.SetEnvironmentVariable("HALLOW_CLOCK_DIR", Path.Combine(Dir, "clock"));   // 1.26
             Environment.SetEnvironmentVariable("HALLOW_THEME_FILE", Path.Combine(Dir, "theme.json"));
             Environment.SetEnvironmentVariable("HALLOW_HUB_PIPE", "HallowOverlayTest.FakeHub." + Process.GetCurrentProcess().Id);
+            Environment.SetEnvironmentVariable("HALLOW_MIXER_PIPE", "HallowOverlayTest.FakeMixer." + Process.GetCurrentProcess().Id);   // 1.28
+            Environment.SetEnvironmentVariable("HALLOW_CLIPS_PIPE", "HallowOverlayTest.FakeClips." + Process.GetCurrentProcess().Id);   // 1.28
             Environment.SetEnvironmentVariable("HALLOW_SYSTEM_LIGHT", "0");
             foreach (var d in new[] { "overlay", "gear", "mixer", "clips" }) Directory.CreateDirectory(Path.Combine(Dir, d));
             Fixtures = Path.Combine(Path.GetDirectoryName(typeof(Run).Assembly.Location), "fixtures");
@@ -73,6 +75,8 @@ namespace HallowOverlay.Tests
                 Suite("test it over my game (1.27)", PanelTestTests);
                 Suite("game server guess from the TCP table (1.27)", ServerGuessTests);
                 Suite("where the FPS comes from (1.27)", FpsSourceTests);
+                Suite("hallow mixer 3.31 hush: badge, reply, quick action (1.28)", HushTests);
+                Suite("hallow clips 1.18 replay line (1.28)", ClipsReplayTests);
             }
             if (link) Suite("test copy over the family pipe", TestCopy);
             try { Directory.Delete(Dir, true); } catch { }

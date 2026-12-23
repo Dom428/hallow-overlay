@@ -272,6 +272,7 @@ namespace HallowOverlay.Tests
                 Ok(menu != null && menu.Contains("\"id\":\"test\""), "menu: Test the overlay over your game");
                 Eq(0, Link.Send("invoke test", out r2), "invoke test: ok"); st = status();
                 Ok(st != null && (st["testMessage"] as string ?? "").StartsWith("Test - this is Hallow Overlay"), "invoke test: the Test message on the panel (" + (st == null ? "no status" : st["testMessage"]) + ")");
+                HushLinkCopy(status);   // 1.28
                 Eq(0, Link.Send("hide", out r2), "hide"); Eq(0, Link.Send("show", out r2), "show");
                 Eq(0, Link.Send("quit", out r2), "quit: ok");
                 Ok(p.WaitForExit(10000), "the test copy quits within 10 s");

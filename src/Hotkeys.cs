@@ -108,6 +108,7 @@ namespace HallowOverlay
             new HotkeyAction("settings", "Open Overlay's settings", ""),
             new HotkeyAction("move", "Move the overlay (drag to place)", ""),
             new HotkeyAction("test", "Test the overlay over your game (10 s)", ""),   // 1.27: off until you set one
+            new HotkeyAction("hush", "Hush everything but Chat (Hallow Mixer)", ""),   // 1.28: off until you set one (Mixer has its own Ctrl+Alt+H)
         };
 
         [DllImport("user32.dll", SetLastError = true)] static extern bool RegisterHotKey(IntPtr h, int id, uint mods, uint vk);

@@ -54,13 +54,15 @@ namespace HallowOverlay
         [DataMember] public double HotGpu = 80, HighPing = 80, RamFull = 85;   // "in trouble" from: GPU °C, ping ms, RAM % used
         [DataMember] public string GearChips = "low";   // 1.22: Hallow Gear battery chips on the panel: "always", "low" (only when low), "off"
         [DataMember] public bool ClockTimer = true;      // 1.26: Hallow Clock's next countdown / "Time's up" / an alarm within the hour (part of the look)
+        [DataMember] public bool HushBadge = true;       // 1.28: a small "Hushed" badge while Hallow Mixer 3.31 hushes everything but Chat (part of the look)
+        [DataMember] public bool ClipsRec = true;        // 1.28: Hallow Clips' instant replay ("Replay 60 s" with a red dot, "Clips paused for ...") (part of the look)
         // Games with their own corner, size and stats (by game name). Everything above "PingHost" is the look; the rest is global.
         [DataMember(EmitDefaultValue = false)] public Dictionary<string, OverlaySettings> PerGame = new Dictionary<string, OverlaySettings>();
         [OnDeserializing] void D(StreamingContext c)
         {
             Corner = "tl"; Anchor = null; Margin = Placement.DefaultMargin; OffX = OffY = 0; Screen = ScreenId = ScreenName = ""; OwnSpot = false; Scale = 1; Opacity = 0.85; Row = true; OnlyInGame = true; Cpu = Gpu = GpuTemp = Ram = Ping = Clock = Session = MicWarn = true; Game = false; Fps = true; PingHost = "1.1.1.1"; Hotkey = true; Hotkeys = null; TrayOnClose = true;
             OffGames = new List<string>(); LastSeenVersion = "1.0";   // a settings file without it was written by 1.0
-            GpuClocks = GpuPower = Vram = FrameGraph = false; Styles = null; TextSize = "m"; GraphSize = "m"; OnlyBad = false; LossJitter = true; NowPlaying = true; Server = true; Traffic = false; HideServerIp = true; UseHallowIcon = true; UseHallowAccent = true; ColorMode = "follow"; LastCrashShown = ""; AutoUpdate = true; LastUpdateCheck = ""; ToldUpdate = ""; Fps01 = false; LogCsv = false; HotGpu = 80; HighPing = 80; RamFull = 85; GearChips = "low"; ClockTimer = true; PerGame = null;
+            GpuClocks = GpuPower = Vram = FrameGraph = false; Styles = null; TextSize = "m"; GraphSize = "m"; OnlyBad = false; LossJitter = true; NowPlaying = true; Server = true; Traffic = false; HideServerIp = true; UseHallowIcon = true; UseHallowAccent = true; ColorMode = "follow"; LastCrashShown = ""; AutoUpdate = true; LastUpdateCheck = ""; ToldUpdate = ""; Fps01 = false; LogCsv = false; HotGpu = 80; HighPing = 80; RamFull = 85; GearChips = "low"; ClockTimer = true; HushBadge = true; ClipsRec = true; PerGame = null;
         }
         [OnDeserialized] void Fix(StreamingContext c)
         {
@@ -129,6 +131,8 @@ namespace HallowOverlay
         public List<GearChip> Gear; public string GearAlert; public int GearAlertLevel = 1;   // 1.22: Hallow Gear's battery chips and its held low-battery alert
         public string ClockText, ClockIcon; public int ClockLevel;   // 1.26: Hallow Clock's line ("12:34", "Time's up", "Alarm 21:30"), its icon, 1 = amber
         public string SleepText; public int SleepLevel;              // 1.27: Hallow Clock 1.6's sleep timer ("Sleep 24:59", "Sleep after this game"), 1 = amber
+        public bool Hushed;                                          // 1.28: Hallow Mixer has everything but Chat hushed
+        public string ClipsText, ClipsIcon;                          // 1.28: Hallow Clips' replay ("Replay 60 s", "Clips paused for Discord Clips")
         public Sample Copy() { return (Sample)MemberwiseClone(); }
     }
 
@@ -225,7 +229,7 @@ namespace HallowOverlay
                 try { if (cpu != null) s.Cpu = Math.Min(100, cpu.NextValue()); } catch { }
                 try { var m = new MEMORYSTATUSEX(); if (GlobalMemoryStatusEx(m)) { s.RamTotalGB = m.ullTotalPhys / 1073741824.0; s.RamUsedGB = (m.ullTotalPhys - m.ullAvailPhys) / 1073741824.0; } } catch { }
                 s.Gpu = gpu; s.GpuTemp = gpuTemp; s.GpuClock = gpuClock; s.MemClock = memClock; s.PowerW = power; s.PowerLimitW = powerLimit; s.VramUsedMB = vramUsed; s.VramTotalMB = vramTotal;
-                lock (gate) { s.PingMs = pingMs; s.LossPct = lossPct; s.JitterMs = jitterMs; s.MicMuted = muted; s.MixerOn = mixerOn; s.AdMuted = AdMutedNow(); s.NowPlaying = NowText(s.AdMuted); last = s; }
+                lock (gate) { s.PingMs = pingMs; s.LossPct = lossPct; s.JitterMs = jitterMs; s.MicMuted = muted; s.MixerOn = mixerOn; s.AdMuted = AdMutedNow(); s.NowPlaying = NowText(s.AdMuted); s.Hushed = HushedNow(); last = s; }
                 if (smi != null && smi.HasExited && tick % 30 == 0) StartSmi();
             }
         }
@@ -265,6 +269,18 @@ namespace HallowOverlay
             bool? file = NowPlaying.AdMutedNow(DateTime.Now);
             if (file.HasValue) return file.Value;
             return mixerOn && mixerNow != null && mixerNow.AdMuted;
+        }
+        // 1.28: Hallow Mixer 3.31's hush - its API, else its status.json, else (for 5 s) what it replied to our own "hush"
+        bool? replied; DateTime repliedUntil;
+        bool HushedNow()
+        {
+            if (Snap.On) return false;
+            var r = DateTime.UtcNow < repliedUntil ? replied : null;
+            return HushLink.Pick(mixerOn, mixerNow, r.HasValue || (mixerOn && mixerNow != null && mixerNow.HasHushField) ? null : NowPlaying.HushedNow(DateTime.Now), r);
+        }
+        public void Replied(bool? hushed)
+        {
+            lock (gate) { replied = hushed; repliedUntil = DateTime.UtcNow.AddSeconds(5); if (hushed.HasValue && last.Hushed != hushed.Value) { var s = last.Copy(); s.Hushed = hushed.Value; last = s; } }
         }
         // what the panel says (under the lock)
         string NowText(bool adMuted)
@@ -329,9 +345,10 @@ namespace HallowOverlay
             lock (gate)
             {
                 mixerOn = on; muted = m; mixerNow = now;
-                var ad = AdMutedNow(); var text = NowText(ad);
-                bool changed = on != last.MixerOn || m != last.MicMuted || text != last.NowPlaying || ad != last.AdMuted;
-                if (changed) { var s = last.Copy(); s.MixerOn = on; s.MicMuted = m; s.NowPlaying = text; s.AdMuted = ad; last = s; }   // show it now, not at the next second
+                if (now != null && now.HasHushField) replied = null;   // 1.28: Mixer's own word wins over our reply as soon as it has one
+                var ad = AdMutedNow(); var text = NowText(ad); var hu = HushedNow();
+                bool changed = on != last.MixerOn || m != last.MicMuted || text != last.NowPlaying || ad != last.AdMuted || hu != last.Hushed;
+                if (changed) { var s = last.Copy(); s.MixerOn = on; s.MicMuted = m; s.NowPlaying = text; s.AdMuted = ad; s.Hushed = hu; last = s; }   // show it now, not at the next second
             }
         }
     }
