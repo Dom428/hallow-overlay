@@ -22,14 +22,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Overlay")]
 [assembly: AssemblyProduct("Hallow Overlay")]
 [assembly: AssemblyDescription("A see-through stats panel over your games")]
-[assembly: AssemblyVersion("1.26.0.0")]
-[assembly: AssemblyFileVersion("1.26.0.0")]
+[assembly: AssemblyVersion("1.27.0.0")]
+[assembly: AssemblyFileVersion("1.27.0.0")]
 
 namespace HallowOverlay
 {
     public static class Program
     {
-        public const string Version = "1.26";
+        public const string Version = "1.27";
         [DllImport("kernel32.dll")] static extern bool AttachConsole(int pid);
         [DllImport("kernel32.dll")] static extern IntPtr GetStdHandle(int n);
         [STAThread]
@@ -131,7 +131,9 @@ namespace HallowOverlay
         public static FrameworkElement GearChips(IList<GearChip> gear, bool onlyBad, double k, double tf, bool row)
         {
             if (gear == null) return null;
-            var group = new StackPanel { Orientation = Orientation.Horizontal, Margin = row ? new Thickness(0, 0, 14 * k, 0) : new Thickness(0, 2, 0, 2), Tag = "gear" };
+            // 1.27: in a column panel, chips with a time left ("40 min left") stack one per line instead of making the column wide
+            bool stack = !row && gear.Any(c => c != null && (!onlyBad || c.Level > 0) && GearLink.Left(c) != null);
+            var group = new StackPanel { Orientation = stack ? Orientation.Vertical : Orientation.Horizontal, Margin = row ? new Thickness(0, 0, 14 * k, 0) : new Thickness(0, 2, 0, 2), Tag = "gear" };
             foreach (var c in gear)
             {
                 if (c == null || (onlyBad && c.Level == 0)) continue;
@@ -142,7 +144,9 @@ namespace HallowOverlay
                 sp.Children.Add(new TextBlock { Text = GearLink.Text(c), FontSize = 12 * k * tf, FontWeight = FontWeights.SemiBold, Foreground = B(col), VerticalAlignment = VerticalAlignment.Center });
                 var mark = GearLink.Mark(c);
                 if (mark != null) { var mk = Icons.Make(mark, 9 * k * tf, B(mark == "bolt" ? "#6ED28C" : "#B8B0C8")); mk.Margin = new Thickness(3 * k, 0, 0, 0); mk.VerticalAlignment = VerticalAlignment.Center; sp.Children.Add(mk); }
-                var pill = new Border { Background = new SolidColorBrush(tint), CornerRadius = new CornerRadius(7 * k), Padding = new Thickness(6 * k, 1 * k, 7 * k, 1 * k), Margin = new Thickness(group.Children.Count == 0 ? 0 : 5 * k, 0, 0, 0), Child = sp, VerticalAlignment = VerticalAlignment.Center };
+                var left = GearLink.Left(c);   // 1.27: Hallow Gear 1.6's estimate on a low chip ("40 min left")
+                if (left != null) sp.Children.Add(new TextBlock { Text = left, FontSize = 11 * k * tf, Foreground = B(col), Opacity = 0.85, Margin = new Thickness(6 * k, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Tag = "left" });
+                var pill = new Border { Background = new SolidColorBrush(tint), CornerRadius = new CornerRadius(7 * k), Padding = new Thickness(6 * k, 1 * k, 7 * k, 1 * k), Margin = group.Children.Count == 0 ? new Thickness(0) : stack ? new Thickness(0, 4 * k, 0, 0) : new Thickness(5 * k, 0, 0, 0), Child = sp, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left };
                 if (!string.IsNullOrEmpty(c.Name)) pill.ToolTip = c.Name;
                 group.Children.Add(pill);
             }
@@ -224,6 +228,7 @@ namespace HallowOverlay
             if (s.Traffic && x.UpKbps >= 0) item("traffic", "arrow-right-arrow-left", "", "\u2191" + x.UpKbps.ToString("0") + "  \u2193" + x.DownKbps.ToString("0") + " kbps", 0);
             if (s.NowPlaying && !string.IsNullOrEmpty(x.NowPlaying)) item("nowplaying", x.AdMuted ? "volume-xmark" : "music", "", NowPlaying.Fit(x.NowPlaying), 0);   // 1.24: "Ad muted" while Hallow Mixer mutes a Spotify ad
             if (s.ClockTimer && !string.IsNullOrEmpty(x.ClockText)) item("timer", x.ClockIcon ?? "hourglass-half", "", x.ClockText, x.ClockLevel);   // 1.26: Hallow Clock's next countdown
+            if (s.ClockTimer && !string.IsNullOrEmpty(x.SleepText)) item("sleep", "moon", "", x.SleepText, x.SleepLevel);   // 1.27: Hallow Clock 1.6's sleep timer (the same switch)
             if (s.Clock) item("clock", "clock", "", DateTime.Now.ToString("HH:mm"), 0);
             // 1.22: Hallow Gear - a compact chip per device (its battery, a bolt while it charges), and Gear's held low-battery alert as one quiet line.
             // 1.24: the chips sit together in one row of small pills (also in a column panel), amber / red tinted when low
@@ -504,6 +509,7 @@ namespace HallowOverlay
             l.Add(new Dictionary<string, object> { { "id", "bench" }, { "label", benchOn ? "Stop benchmark" : "Start benchmark" } });
             l.Add(new Dictionary<string, object> { { "id", "history" }, { "label", "Match history" } });
             l.Add(new Dictionary<string, object> { { "id", "move" }, { "label", ov.Moving ? "Done moving the overlay" : "Move the overlay (drag to place)" }, { "checked", ov.Moving } });
+            l.Add(new Dictionary<string, object> { { "id", "test" }, { "label", "Test the overlay over your game" } });   // 1.27
             l.Add(new Dictionary<string, object> { { "id", "-" } });
             l.Add(new Dictionary<string, object> { { "id", "settings" }, { "label", "Settings" } });
             return l;
@@ -518,6 +524,7 @@ namespace HallowOverlay
                 case "history": ShowHistory(); return "ok";
                 case "bench": ToggleBench(); return "ok";
                 case "move": return ToggleMove(true, null);   // a menu click or the hotkey: the user asked for it
+                case "test": StartPanelTest(); return "ok";   // 1.27: the real panel for 10 s with a "Test" message
                 default: return "error unknown item";
             }
         }
@@ -594,6 +601,18 @@ namespace HallowOverlay
             return new Dictionary<string, object> { { "anchor", Placement.Valid(p.Anchor) }, { "spot", Placement.SpotName(p.Anchor) }, { "margin", p.Margin }, { "offsetX", p.OffX }, { "offsetY", p.OffY },
                 { "screen", s == null ? p.Screen : s.Device }, { "screenName", s == null ? "" : s.Name }, { "screenFound", ov.LastScreenFound }, { "ownSpot", p.OwnSpot },
                 { "x", r.IsEmpty ? 0 : r.X }, { "y", r.IsEmpty ? 0 : r.Y }, { "width", r.IsEmpty ? 0 : r.Width }, { "height", r.IsEmpty ? 0 : r.Height }, { "moving", ov.Moving }, { "clickThrough", ov.IsClickThrough } };
+        }
+        // 1.27: "Test the overlay over your game" - the whole panel for 10 s (even hidden or with no game), a "Test" message, sample lines
+        DateTime testUntil = DateTime.MinValue;
+        void StartPanelTest()
+        {
+            if (Snap.On) return;
+            CheckExclusive();
+            var c = Current; var g = c == null ? null : (c.Game.Parent ?? c.Game).Name; bool excl = exclusiveGame != null && exclusiveGame == g;
+            testUntil = DateTime.Now.AddSeconds(PanelTest.Seconds);
+            if (excl) Balloon("Hallow Overlay can't show over " + g, ExclusiveNote(g), 8000);
+            ShowMessage(PanelTest.Text(g, excl), false, PanelTest.Seconds);
+            if (testMode) Refresh();   // a test copy: ShowMessage only records the text
         }
         void ToggleOnlyBad()
         {
@@ -687,6 +706,7 @@ namespace HallowOverlay
             {
                 net.SetPids(cur.Pids);
                 if (!net.Running && !net.Denied && DateTime.Now >= netRetry) { if (!net.Start()) netRetry = DateTime.Now.AddMinutes(1); netChanges = net.Finder.Changes; }
+                if (net.Running) { try { net.SetTcp(TcpTable.Read(cur.Pids)); } catch { } }   // 1.27: sockets the game opened before Overlay saw it
             }
             else if (net.Running) { net.Stop(); serverPing.Set(null); }
         }
@@ -715,6 +735,7 @@ namespace HallowOverlay
             TimeSpan? session = cur == null ? (TimeSpan?)null : DateTime.Now - cur.Since;
             double f, low, low01; x.Fps = x.FpsLow = x.FpsLow01 = -1;
             if (cur != null && fps.Running && fps.Read(cur.Pids, out f, out low, out low01)) { x.Fps = f; x.FpsLow = low; x.FpsLow01 = low01; }
+            string fpsSrc = cur != null && x.Fps >= 0 ? fps.Source(cur.Pids) : null;   // 1.27: DirectX or the graphics kernel
             x.FrameMs = null; x.FrameCount = 0;
             if (cur != null && fps.Running && S.LookFor(game).FrameGraph) { x.FrameMs = frameBuf; x.FrameCount = fps.FrameTimes(cur.Pids, 5, frameBuf); }
             x.ServerLabel = null; x.UpKbps = x.DownKbps = -1; x.ServerMs = x.ServerLoss = -1; x.Stalls = 0; string srvRegion = null, srvIp = null, srvHost = null;
@@ -737,6 +758,8 @@ namespace HallowOverlay
             x.GearAlert = GearLink.HeldAlert(gs, cur != null); x.GearAlertLevel = GearLink.HeldLevel(gs);
             // 1.26: Hallow Clock's next countdown (its status.json, looked at once a second at most; counted down here between its writes)
             ClockLink.Fill(x, ClockLink.Read(DateTime.Now), DateTime.UtcNow);
+            bool testing = PanelTest.On(testUntil, DateTime.Now);   // 1.27: "Test the overlay" - sample Gear / Clock lines where nothing real is
+            if (testing) PanelTest.Fill(x, GearLink.Mode(S.GearChips), S.LookFor(game).ClockTimer);
             // 1.24: "Replay saved" when Hallow Clips' status.json says so (only if Clips didn't already flash it over the pipe)
             if ((msg == null || DateTime.Now >= msgUntil) && clipsWatch.Check(DateTime.Now) && (DateTime.Now - clipsFlashAt).TotalSeconds > 10) { ShowMessage(ClipsLink.Text, false); return; }
             // match summary: one per game session
@@ -755,7 +778,7 @@ namespace HallowOverlay
             StatHistory.Add("power", x.PowerW); StatHistory.Add("vram", x.VramUsedMB); StatHistory.Add("ram", x.RamUsedGB); StatHistory.Add("ping", x.PingMs); StatHistory.Add("server", x.ServerLabel != null ? x.ServerMs : -1);
             if (S.LogCsv && cur != null) statLog.Write(game, recNow, x, srvRegion ?? (S.HideServerIp ? null : srvIp), DateTime.Now); else statLog.Close();
             bool off = IsOff(game);
-            bool want = WantPanel(shown, off, S.OnlyInGame, cur != null);
+            bool want = WantPanel(shown, off, S.OnlyInGame, cur != null) || testing;   // 1.27: the test shows the whole panel, game or not
             if (msg != null && DateTime.Now >= msgUntil) msg = null;
             var look = S.LookFor(ov.Moving && moveGame != null ? moveGame : game);
             if (want || msg != null || ov.Moving)
@@ -779,12 +802,13 @@ namespace HallowOverlay
                 state.Text = exclusiveGame != null && exclusiveGame == game ? ExclusiveNote(game) :
                     !shown ? "Hidden - " + (KeyText("toggle") != null ? "press " + KeyText("toggle") + " (or use the tray menu)" : "use the tray menu") + " to show it again." :
                     off ? "Turned off for " + game + " (in Hallow Hub's game settings)." :
-                    cur != null ? "Showing over " + game + "." : S.OnlyInGame ? "Waiting for a game - it appears by itself when one starts." : "Showing on your screen now.";
+                    cur != null ? "Showing over " + game + "." + (FpsMeter.SourceText(fpsSrc) != null ? "  " + FpsMeter.SourceText(fpsSrc) + "." : "") : S.OnlyInGame ? "Waiting for a game - it appears by itself when one starts." : "Showing on your screen now.";
                 state.Foreground = exclusiveGame != null && exclusiveGame == game ? B("#F0BE5A") : (Brush)FindResource("Muted");
             }
             if (trayShow != null) trayShow.Checked = shown;
             // live numbers for Hallow Remote: every 2 s while a game runs, once more when it ends (to clear them)
             live = cur == null ? null : LiveStats.For(game, x, srvIp != null, srvRegion, srvHost, S.HideServerIp);
+            if (live != null) live["fpsSource"] = LiveStats.Source(fpsSrc);   // 1.27: "directx" / "kernel" / null (older readers ignore it)
             if (live != null && (DateTime.Now - liveWritten).TotalSeconds >= 1.9) { liveWritten = DateTime.Now; WriteStatus(true); }
             else if (live == null && liveWas) WriteStatus(true);
             liveWas = live != null;
@@ -848,6 +872,7 @@ namespace HallowOverlay
             add("chart-line", "Last benchmark", () => { if (lastBench != null && System.IO.File.Exists(lastBench)) OpenFile(lastBench); else OpenFolder(BenchReport.Folder); });
             add("folder-open", "Benchmarks folder", () => OpenFolder(BenchReport.Folder));
             add("file-csv", "Logs folder", () => OpenFolder(StatLog.Folder));
+            add("eye", "Test it over my game (10 s)", StartPanelTest);   // 1.27
             add("arrows-rotate", "Check for updates", () => CheckForUpdate(true));
             return m;
         }
@@ -1078,7 +1103,7 @@ namespace HallowOverlay
                 w("CPU", T.Cpu, v => T.Cpu = v), w("GPU load", T.Gpu, v => T.Gpu = v), w("GPU temperature", T.GpuTemp, v => T.GpuTemp = v),
                 w("GPU clocks", T.GpuClocks, v => T.GpuClocks = v), w("GPU power", T.GpuPower, v => T.GpuPower = v), w("VRAM", T.Vram, v => T.Vram = v), w("RAM", T.Ram, v => T.Ram = v) });
             group("Network", new[] { w("Ping", T.Ping, v => T.Ping = v), w("Packet loss and jitter", T.LossJitter, v => T.LossJitter = v), w("Game server", T.Server, v => T.Server = v), w("Game traffic (up / down)", T.Traffic, v => T.Traffic = v) });
-            group("Session", new[] { w("MIC MUTED warning", T.MicWarn, v => T.MicWarn = v), w("Session time", T.Session, v => T.Session = v), w("Clock", T.Clock, v => T.Clock = v), w("Game name", T.Game, v => T.Game = v), w("Now playing", T.NowPlaying, v => T.NowPlaying = v), w("Hallow Clock timer", T.ClockTimer, v => T.ClockTimer = v) });
+            group("Session", new[] { w("MIC MUTED warning", T.MicWarn, v => T.MicWarn = v), w("Session time", T.Session, v => T.Session = v), w("Clock", T.Clock, v => T.Clock = v), w("Game name", T.Game, v => T.Game = v), w("Now playing", T.NowPlaying, v => T.NowPlaying = v), w("Hallow Clock timers", T.ClockTimer, v => T.ClockTimer = v) });
             statsHost.Children.Add(Card(pick));
             statsHost.Children.Add(Section("Layout"));
             var lay = new StackPanel();
@@ -1204,10 +1229,10 @@ namespace HallowOverlay
         TextBlock gearInfo;
         string GearText()
         {
-            var t = "A small chip per device on the panel while you play, with its battery. Only when low = at or under Hallow Gear's low level (20% unless you changed it there) and not charging. While you play, Hallow Gear's low-battery alert shows on the panel as a quiet line instead of a pop-up.";
+            var t = "A small chip per device on the panel while you play, with its battery. Only when low = at or under that device's low level in Hallow Gear (20% unless you changed it there) and not charging; a low chip adds Gear's estimate of the time left. While you play, Hallow Gear's low-battery alert shows on the panel as a quiet line instead of a pop-up.";
             var g = GearLink.Read(DateTime.Now);
             if (g == null) return t + " Hallow Gear isn't running right now, so there's nothing to show.";
-            return t + (g.Devices.Count == 0 ? " Hallow Gear runs, but has no battery reading yet." : " Now: " + string.Join(", ", g.Devices.Select(c => c.Name + " " + c.Pct + "%" + (c.Charging ? " (charging)" : ""))) + ".");
+            return t + (g.Devices.Count == 0 ? " Hallow Gear runs, but has no battery reading yet." : " Now: " + string.Join(", ", g.Devices.Select(c => GearLink.Words(c))) + ".");   // 1.27: "PRO X 2 18% - about 40 min left"
         }
         string ServerText(bool inGame)
         {
@@ -1356,6 +1381,8 @@ namespace HallowOverlay
             menu.Opening += (s, e) => { bench.Text = (benchOn ? "Stop" : "Start") + " benchmark" + KeyTail("bench"); trayShow.Text = "Show the overlay" + KeyTail("toggle"); trayBad.Text = "Only when something's wrong" + KeyTail("only-bad"); };
             var hist = new WF.ToolStripMenuItem("Match history"); hist.Click += (s, e) => Dispatcher.BeginInvoke(new Action(ShowHistory)); menu.Items.Add(hist);
             var move = new WF.ToolStripMenuItem("Move the overlay (drag to place)"); move.Click += (s, e) => Dispatcher.BeginInvoke(new Action(() => ToggleMove(true, null))); menu.Items.Add(move);
+            var test = new WF.ToolStripMenuItem("Test the overlay over your game"); test.Click += (s, e) => Dispatcher.BeginInvoke(new Action(StartPanelTest)); menu.Items.Add(test);   // 1.27
+            menu.Opening += (s, e) => { test.Text = "Test the overlay over your game" + KeyTail("test"); };
             menu.Opening += (s, e) => { move.Text = (ov.Moving ? "Done moving the overlay" : "Move the overlay (drag to place)") + KeyTail("move"); move.Checked = ov.Moving; };
             menu.Items.Add(new WF.ToolStripSeparator());
             var quit = new WF.ToolStripMenuItem("Quit"); quit.Click += (s, e) => Quit(); menu.Items.Add(quit);
@@ -1370,7 +1397,7 @@ namespace HallowOverlay
 
         public void SnapAll(string dir)
         {
-            GearLink.SnapStatus = GearLink.Parse("{\"app\":\"Gear\",\"running\":true,\"lowAt\":20,\"veryLowAt\":10,\"devices\":[{\"kind\":\"mouse\",\"name\":\"PRO X 2\",\"battery\":64},{\"kind\":\"headset\",\"name\":\"ASTRO A50\",\"battery\":82,\"charging\":true}]}");   // 1.22: made-up gear
+            GearLink.SnapStatus = GearLink.Parse("{\"app\":\"Gear\",\"running\":true,\"lowAt\":20,\"veryLowAt\":10,\"devices\":[{\"kind\":\"mouse\",\"name\":\"PRO X 2\",\"battery\":64,\"timeLeftMinutes\":410},{\"kind\":\"headset\",\"name\":\"ASTRO A50\",\"battery\":82,\"charging\":true,\"fullInMinutes\":40}]}");   // 1.22: made-up gear (1.27: with Gear 1.6 estimates)
             if (gearInfo != null) gearInfo.Text = GearText();
             var x = new Sample { Cpu = 23, Gpu = 97, GpuTemp = 71, RamUsedGB = 14.2, RamTotalGB = 32, PingMs = 18, MicMuted = true, MixerOn = true, Fps = 144, FpsLow = 97, FpsLow01 = 81, NowPlaying = "Lo-fi Beats - Rainy Night", ServerLabel = "FRA", ServerMs = 23, ServerApprox = true, ServerLoss = 0, UpKbps = 96, DownKbps = 410, GpuClock = 2610, MemClock = 10501, PowerW = 241, PowerLimitW = 285, VramUsedMB = 9420, VramTotalMB = 16376, FrameMs = FakeFrames(), FrameCount = 720 };
             screens = SnapScreens; BuildLook();   // made-up screens: a 4K-ish main one at 150% and one on its left
@@ -1497,6 +1524,21 @@ namespace HallowOverlay
                 clk("clock-alarm.png", new ClockStatus { Running = true, NextAlarmUnixMs = at(30) }, S, 1300);
                 var cc = S.LookCopy(); cc.Row = false;
                 clk("clock-column.png", new ClockStatus { Running = true, NextTimerEndsUnixMs = at(4.2), TimersRunning = 1 }, cc, 300);
+            }
+            {   // 1.27: Hallow Gear 1.6 (own low levels, time left) and Hallow Clock 1.6 (pomodoro part + focus today, the sleep timer), and the test
+                var now = new DateTime(2026, 11, 30, 20, 0, 0, DateTimeKind.Utc); var epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+                var nx = x.Copy(); nx.MicMuted = false;
+                var g16 = GearLink.Parse("{\"app\":\"Gear\",\"running\":true,\"lowAt\":20,\"veryLowAt\":10,\"devices\":[{\"kind\":\"mouse\",\"name\":\"PRO X 2\",\"battery\":18,\"state\":\"on-battery\",\"lowAt\":20,\"veryLowAt\":10,\"timeLeftMinutes\":41},{\"kind\":\"headset\",\"name\":\"ASTRO A50\",\"battery\":28,\"state\":\"on-battery\",\"lowAt\":30,\"veryLowAt\":12,\"timeLeftMinutes\":130},{\"kind\":\"earbuds\",\"name\":\"Buds\",\"battery\":8,\"state\":\"on-battery\",\"timeLeftMinutes\":12}]}");
+                var cs = new ClockStatus { Running = true, Has16 = true, NextTimerEndsUnixMs = (long)(now.AddMinutes(12.5) - epoch).TotalMilliseconds, TimersRunning = 1, PomodoroOn = true, PomodoroRound = 2, PomodoroRounds = 4, FocusToday = 1, FocusMinutesToday = 25,
+                    SleepOn = true, SleepSeconds = 1500, Updated = new DateTime(2026, 11, 30, 20, 0, 0) };
+                var cl = ClockLink.Line(cs, now, TimeZoneInfo.Utc); var sl = ClockLink.SleepLine(cs, now, TimeZoneInfo.Utc);
+                nx.ClockText = cl.Text; nx.ClockIcon = cl.Icon; nx.SleepText = sl.Text; nx.SleepLevel = sl.Level; nx.Gear = GearLink.Chips(g16, "always");
+                one("r127-gear-clock.png", Panel.Build(S, nx, "Delta Force", TimeSpan.FromMinutes(42)), 1700);
+                var col = S.LookCopy(); col.Row = false; one("r127-gear-clock-column.png", Panel.Build(col, nx, "Delta Force", TimeSpan.FromMinutes(42)), 320);
+                var ob = S.LookCopy(); ob.OnlyBad = true; nx.SleepText = "Sleep timer ending"; nx.SleepLevel = 1; nx.Gear = GearLink.Chips(g16, "low");
+                one("r127-only-bad.png", Panel.Build(ob, nx, "Delta Force", TimeSpan.FromMinutes(42)), 1100);
+                var tx = x.Copy(); tx.MicMuted = false; PanelTest.Fill(tx, "low", true);
+                one("r127-test.png", Panel.Build(S, tx, "Delta Force", TimeSpan.FromMinutes(42), PanelTest.Text("Delta Force", false), false, false), 1700);
             }
             Snap.Save(new CrashNotice(System.IO.Path.Combine(Crash.Dir, "2026-11-19 20-14-03.txt")), System.IO.Path.Combine(dir, "crash-notice.png"), 470, 0);
             Snap.Save(new WhatsNewWindow(WhatsNew.Since(WhatsNew.Notes[2].Item1)), System.IO.Path.Combine(dir, "whatsnew.png"), 560, 0);   // 1.25: the two newest versions

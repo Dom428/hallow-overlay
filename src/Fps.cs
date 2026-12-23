@@ -69,6 +69,13 @@ namespace HallowOverlay
             return kern ?? run;
         }
         public static string SourceOf(long key) { return key % 1000 == 0 ? "DirectX" : "graphics kernel"; }
+        // 1.27: where the FPS now comes from - "DirectX" (DXGI / D3D9 presents) or "graphics kernel" (Vulkan / OpenGL and others); null = no frames
+        public string Source(ICollection<int> pids)
+        {
+            lock (gate) { var q = Pick(pids); if (q == null) return null; foreach (var kv in frames) if (ReferenceEquals(kv.Value, q)) return SourceOf(kv.Key); return null; }
+        }
+        // 1.27: the settings line, so the numbers can be compared with a game's own counter knowing what was counted
+        public static string SourceText(string source) { return source == "DirectX" ? "FPS counted from its DirectX presents" : source == "graphics kernel" ? "FPS counted from the graphics kernel's presents (Vulkan / OpenGL)" : null; }
 
         // The frame times (ms, oldest first) of the last `seconds` for `pids`, into `buf` (reused: no allocations).
         public int FrameTimes(ICollection<int> pids, double seconds, double[] buf)

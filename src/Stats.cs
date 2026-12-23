@@ -128,6 +128,7 @@ namespace HallowOverlay
         public bool AdMuted;        // 1.24: Hallow Mixer is muting a Spotify ad right now
         public List<GearChip> Gear; public string GearAlert; public int GearAlertLevel = 1;   // 1.22: Hallow Gear's battery chips and its held low-battery alert
         public string ClockText, ClockIcon; public int ClockLevel;   // 1.26: Hallow Clock's line ("12:34", "Time's up", "Alarm 21:30"), its icon, 1 = amber
+        public string SleepText; public int SleepLevel;              // 1.27: Hallow Clock 1.6's sleep timer ("Sleep 24:59", "Sleep after this game"), 1 = amber
         public Sample Copy() { return (Sample)MemberwiseClone(); }
     }
 

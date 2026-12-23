@@ -93,7 +93,7 @@ namespace HallowOverlay.Tests
             Ok(!HasIcon(Panel.Build(s, x, "Delta Force", null), "hourglass-half"), "panel: nothing from Clock -> no line");
             // the layout: "timer" sits before the Clock (time of day); older layouts get it added there
             var lay = Stats.Ordered(new OverlaySettings()).Select(z => z.Id).ToList();
-            Ok(lay.Contains("timer") && lay.IndexOf("timer") == lay.IndexOf("clock") - 1, "layout: Hallow Clock timer listed before the clock");
+            Ok(lay.Contains("timer") && lay.IndexOf("timer") < lay.IndexOf("clock") && lay.IndexOf("timer") >= lay.IndexOf("clock") - 2, "layout: Hallow Clock timer listed before the clock (1.27: the sleep timer between them)");
             var old = new OverlaySettings { Styles = new List<StatStyle> { new StatStyle { Id = "clock" }, new StatStyle { Id = "fps" }, new StatStyle { Id = "nowplaying" } } };
             var ol = Stats.Ordered(old).Select(z => z.Id).ToList();
             Ok(ol.Contains("timer") && ol.IndexOf("timer") == ol.IndexOf("nowplaying") + 1, "layout: an older custom order gets it after Now playing");
@@ -132,6 +132,15 @@ namespace HallowOverlay.Tests
                 Ok(l != null && (l.Text == "10:00" || l.Text.StartsWith("9:5")), "cross: the line reads Hallow Clock's real status.json: " + (l == null ? "nothing" : l.Text));
                 var raw = File.ReadAllText(Path.Combine(td, "status.json"));
                 Ok(!raw.Contains("Secret") && !raw.Contains("pizza"), "cross: Clock's status.json has no timer name to show (or leak)");
+                // 1.27: Hallow Clock 1.6's sleep timer (its test mode never pauses media or sleeps the PC; cancelled right after)
+                if (raw.Contains("\"sleepTimerOn\""))
+                {
+                    Ok(cmd("sleep 30 media none").StartsWith("ok "), "cross: a 30 min sleep timer started in Hallow Clock (test mode)");
+                    ClockLineView sl = null; for (int i = 0; i < 40 && sl == null; i++) { Thread.Sleep(250); ClockLink.Forget(); sl = ClockLink.SleepLine(ClockLink.Read(DateTime.Now), DateTime.UtcNow, TimeZoneInfo.Local); }
+                    Ok(sl != null && (sl.Text == "Sleep 30:00" || sl.Text.StartsWith("Sleep 29:5")), "cross: the sleep item reads Clock 1.6's real status.json: " + (sl == null ? "nothing" : sl.Text));
+                    cmd("sleep cancel");
+                }
+                else Console.WriteLine("skip sleep cross check (Hallow Clock older than 1.6)");
                 cmd("quit"); clock.WaitForExit(5000);
                 ClockLink.Forget(); Thread.Sleep(300);
                 var q = File.ReadAllText(Path.Combine(td, "status.json"));

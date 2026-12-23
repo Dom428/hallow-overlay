@@ -68,6 +68,11 @@ namespace HallowOverlay.Tests
                 Suite("hallow clock status.json reader (1.26)", ClockReader);
                 Suite("hallow clock line on the panel (1.26)", ClockPanel);
                 Suite("hallow clock cross check (1.26, real Clock in test mode)", ClockCross);
+                Suite("hallow gear 1.6: own low levels, time left (1.27)", Gear16Tests);
+                Suite("hallow clock 1.6: sleep timer, pomodoro, focus today (1.27)", Clock16Tests);
+                Suite("test it over my game (1.27)", PanelTestTests);
+                Suite("game server guess from the TCP table (1.27)", ServerGuessTests);
+                Suite("where the FPS comes from (1.27)", FpsSourceTests);
             }
             if (link) Suite("test copy over the family pipe", TestCopy);
             try { Directory.Delete(Dir, true); } catch { }

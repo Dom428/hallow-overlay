@@ -268,6 +268,10 @@ namespace HallowOverlay.Tests
                 File.WriteAllText(Path.Combine(ClipsLink.Dir, "status.json"), "{\"app\":\"Clips\",\"updated\":\"" + Iso(DateTime.Now) + "\",\"replaySaved\":\"" + Iso(DateTime.Now.AddSeconds(1)) + "\",\"clips\":[]}");
                 Thread.Sleep(5000); st = status();
                 Eq("Clip saved", st == null ? null : st["testMessage"], "...and its status.json for the same save doesn't show a second message");
+                // 1.27: Test it over my game - in the menu Hub shows, and invoke test puts the Test message on the panel
+                Ok(menu != null && menu.Contains("\"id\":\"test\""), "menu: Test the overlay over your game");
+                Eq(0, Link.Send("invoke test", out r2), "invoke test: ok"); st = status();
+                Ok(st != null && (st["testMessage"] as string ?? "").StartsWith("Test - this is Hallow Overlay"), "invoke test: the Test message on the panel (" + (st == null ? "no status" : st["testMessage"]) + ")");
                 Eq(0, Link.Send("hide", out r2), "hide"); Eq(0, Link.Send("show", out r2), "show");
                 Eq(0, Link.Send("quit", out r2), "quit: ok");
                 Ok(p.WaitForExit(10000), "the test copy quits within 10 s");

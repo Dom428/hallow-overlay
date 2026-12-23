@@ -5,6 +5,16 @@ HOW TO INSTALL
 2. Right-click the zip > Extract All
 3. Double-click INSTALL.bat (no admin needed)
 
+WHAT'S NEW IN 1.27
+- Hallow Gear 1.6: each device turns amber at its own low level, and a low battery chip
+  says how long is left ("18%  40 min left").
+- Hallow Clock 1.6: the sleep timer on the panel ("Sleep 24:59", "Sleep after this game"),
+  and a pomodoro says Focus 2/4 or Break, with today's focus minutes.
+- Test it over my game (... menu, tray menu or a hotkey you set): the whole panel for
+  10 seconds with sample lines, to check it shows over your game.
+- The game's server is found even when the game connected before Overlay noticed it,
+  and the settings say where the FPS is counted from (DirectX or Vulkan / OpenGL).
+
 WHAT'S NEW IN 1.26
 - Hallow Clock on the panel: the next timer counts down, "Time's up" when one rings, and
   an alarm due within the hour. Numbers only - never a timer's name. Turn it off under

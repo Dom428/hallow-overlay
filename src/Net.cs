@@ -27,8 +27,27 @@ namespace HallowOverlay
         public bool Running { get { return etw.Running; } }
         public bool Denied { get { return etw.Denied; } }
         public bool Start() { return etw.Start(); }
-        public void Stop() { etw.Stop(); lock (socks) socks.Clear(); Finder.Clear(); }
+        public void Stop() { etw.Stop(); lock (socks) socks.Clear(); Finder.Clear(); guesses = null; }
         public void SetPids(IEnumerable<int> p) { pids = new HashSet<int>(p); }
+
+        // 1.27: sockets the game connected before Overlay noticed it. Every few seconds the game's TCP connections from Windows' own table
+        // (read only, no admin) give, per process, its one game connection - only when it has exactly one connection at all.
+        volatile Dictionary<int, TcpRow> guesses;
+        public int GuessedSockets;   // how many sockets got their address this way (status / tests)
+        public void SetTcp(IEnumerable<TcpRow> rows) { guesses = Guesses(rows); }
+        public static Dictionary<int, TcpRow> Guesses(IEnumerable<TcpRow> rows)
+        {
+            var d = new Dictionary<int, TcpRow>();
+            if (rows == null) return d;
+            foreach (var g in rows.Where(r => r.Ip != null && !IPAddress.IsLoopback(r.Ip)).GroupBy(r => r.Pid))
+            {
+                var l = g.GroupBy(r => r.Ip + "|" + r.Port).Select(x => x.First()).ToList();
+                if (l.Count != 1) continue;   // two or more (a web / voice / store connection too): can't tell which socket is which
+                var one = l[0]; if (ServerFinder.Ignored(one.Ip) || ServerFinder.IgnoredPort(one.Port, false)) continue;
+                d[g.Key] = one;
+            }
+            return d;
+        }
 
         // sockaddr at `at`: IPv4 (family 2) or IPv6 (23, IPv4-mapped turned into IPv4)
         static IPAddress Addr(IntPtr ud, int at, int len, out int port)
@@ -77,7 +96,15 @@ namespace HallowOverlay
             else
             {
                 Sock s; lock (socks) socks.TryGetValue(ep, out s);
-                if (s == null || s.Ip == null) return;   // a socket opened before we started watching
+                if (s == null || s.Ip == null)
+                {
+                    // a socket opened before we started watching: 1.27 - if Windows' TCP table shows the game with exactly one connection
+                    // (to a public game address), that's the one; remembered for this socket. Otherwise it stays unknown, as before.
+                    TcpRow g; var gs = guesses;
+                    if (gs == null || !gs.TryGetValue(pid, out g) || (s != null && s.Udp)) return;   // a UDP socket is never a TCP row
+                    lock (socks) { if (s == null) { s = new Sock(); socks[ep] = s; } s.Udp = false; s.Ip = g.Ip; s.Port = g.Port; }
+                    GuessedSockets++;
+                }
                 Finder.Add(ts, s.Ip, s.Port, s.Udp, send, bytes);
             }
         }
@@ -335,6 +362,55 @@ namespace HallowOverlay
                 if (Cities.TryGetValue(t, out n)) { city = Codes[n]; return n.ToUpperInvariant(); }
             }
             return null;
+        }
+    }
+
+    // 1.27: one row of Windows' TCP connection table: which process is connected to which remote address
+    public struct TcpRow { public int Pid; public IPAddress Ip; public int Port; }
+    // Windows' own TCP table (GetExtendedTcpTable, the one netstat -ano reads): established connections of the given processes only.
+    // Read only, no admin, nothing sent anywhere.
+    public static class TcpTable
+    {
+        [DllImport("iphlpapi.dll", SetLastError = true)] static extern uint GetExtendedTcpTable(IntPtr table, ref int size, bool order, int af, int tableClass, int reserved);
+        const int ConnectionsWithPid = 4, Established = 5;
+        public static List<TcpRow> Read(ICollection<int> pids)
+        {
+            var l = new List<TcpRow>(); if (pids == null || pids.Count == 0) return l;
+            foreach (var af in new[] { 2, 23 })
+            {
+                int size = 0; IntPtr buf = IntPtr.Zero;
+                try
+                {
+                    GetExtendedTcpTable(IntPtr.Zero, ref size, false, af, ConnectionsWithPid, 0);
+                    if (size <= 0 || size > 64 * 1024 * 1024) continue;
+                    buf = Marshal.AllocHGlobal(size);
+                    if (GetExtendedTcpTable(buf, ref size, false, af, ConnectionsWithPid, 0) != 0) continue;
+                    int n = Marshal.ReadInt32(buf);
+                    // MIB_TCPROW_OWNER_PID: state, local addr, local port, remote addr, remote port, pid (6 x 4 bytes)
+                    // MIB_TCP6ROW_OWNER_PID: local addr (16), scope, port, remote addr (16), scope, port, state, pid (56 bytes)
+                    int rowSize = af == 2 ? 24 : 56;
+                    for (int i = 0; i < n; i++)
+                    {
+                        var r = buf + 4 + i * rowSize; int state, pid, port; IPAddress ip;
+                        if (af == 2)
+                        {
+                            state = Marshal.ReadInt32(r); pid = Marshal.ReadInt32(r, 20);
+                            var b = new byte[4]; Marshal.Copy(r + 12, b, 0, 4); ip = new IPAddress(b);
+                            port = (Marshal.ReadByte(r, 16) << 8) | Marshal.ReadByte(r, 17);
+                        }
+                        else
+                        {
+                            state = Marshal.ReadInt32(r, 48); pid = Marshal.ReadInt32(r, 52);
+                            var b = new byte[16]; Marshal.Copy(r + 24, b, 0, 16); ip = new IPAddress(b); if (ip.IsIPv4MappedToIPv6) ip = ip.MapToIPv4();
+                            port = (Marshal.ReadByte(r, 44) << 8) | Marshal.ReadByte(r, 45);
+                        }
+                        if (state == Established && pids.Contains(pid)) l.Add(new TcpRow { Pid = pid, Ip = ip, Port = port });
+                    }
+                }
+                catch { }
+                finally { if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf); }
+            }
+            return l;
         }
     }
 }

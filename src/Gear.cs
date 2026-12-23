@@ -3,6 +3,8 @@
 //   chips: one compact chip per device with a battery - "always", "low" (default: only while it's at / under Gear's low level,
 //   20% unless changed there, and not charging) or "off" (Settings > Gear battery).
 //   the held alert: while a game runs Hallow Gear doesn't pop up; its low-battery alert ("alert" in its status) shows here as a small line.
+//   1.27 (Hallow Gear 1.6): each device's own "low at" picks when its chip turns amber / red, and a low chip adds Gear's estimate
+//   ("18%  40 min left"). Older Gears don't write those fields: the chips look as before.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -12,7 +14,8 @@ using System.Web.Script.Serialization;
 namespace HallowOverlay
 {
     // Level: 0 fine, 1 low (amber), 2 very low (red). 1.24: Wired (on a cable, not charging), Estimated (Gear guessed it from the voltage)
-    public class GearChip { public string Kind, Name; public int Pct; public bool Charging, Full, Wired, Estimated; public int Level; }
+    // 1.27 (Hallow Gear 1.6+): the device's own low levels and Gear's estimate (minutes; null = Gear can't tell yet, or an older Gear)
+    public class GearChip { public string Kind, Name; public int Pct; public bool Charging, Full, Wired, Estimated; public int Level; public int LowAt = 20, VeryLowAt = 10; public int? LeftMinutes, FullInMinutes; }
     public class GearStatus
     {
         public bool Running; public DateTime Updated; public int LowAt = 20, VeryLowAt = 10; public string Alert, AlertLevel;
@@ -93,7 +96,13 @@ namespace HallowOverlay
                         var c = new GearChip { Kind = (Str(x, "kind") ?? "device").ToLowerInvariant(), Name = Str(x, "name") ?? "", Pct = pct.Value,
                             Charging = x.ContainsKey("charging") ? Bool(x, "charging") : state == "charging", Full = x.ContainsKey("full") ? Bool(x, "full") : state == "full",
                             Wired = x.ContainsKey("wired") ? Bool(x, "wired") : state == "wired", Estimated = Bool(x, "estimated") };
-                        c.Level = c.Charging || c.Full || c.Wired ? 0 : c.Pct <= g.VeryLowAt ? 2 : c.Pct <= g.LowAt ? 1 : 0;
+                        // 1.27: Gear 1.6 gives each device its own "low at" / "very low at" (else Gear's global ones) and its time-left estimate
+                        c.LowAt = g.LowAt; c.VeryLowAt = g.VeryLowAt;
+                        if (x.TryGetValue("lowAt", out b) && Int(b).HasValue) c.LowAt = Math.Max(1, Math.Min(90, Int(b).Value));
+                        if (x.TryGetValue("veryLowAt", out b) && Int(b).HasValue) c.VeryLowAt = Math.Max(0, Math.Min(c.LowAt, Int(b).Value));
+                        if (x.TryGetValue("timeLeftMinutes", out b) && Int(b).HasValue && Int(b).Value > 0) c.LeftMinutes = Int(b).Value;
+                        if (x.TryGetValue("fullInMinutes", out b) && Int(b).HasValue && Int(b).Value > 0) c.FullInMinutes = Int(b).Value;
+                        c.Level = c.Charging || c.Full || c.Wired ? 0 : c.Pct <= c.VeryLowAt ? 2 : c.Pct <= c.LowAt ? 1 : 0;
                         g.Devices.Add(c);
                     }
                 return g;
@@ -111,6 +120,29 @@ namespace HallowOverlay
         public static string Mode(string s) { s = (s ?? "").Trim().ToLowerInvariant(); return s == "always" || s == "off" ? s : "low"; }
         // 1.24: the chip text - "45%" (never "45 %"), "~45%" when Gear estimated it
         public static string Text(GearChip c) { return c == null ? "" : (c.Estimated ? "~" : "") + Math.Max(0, Math.Min(100, c.Pct)).ToString(System.Globalization.CultureInfo.InvariantCulture) + "%"; }
+        // 1.27: Gear's own rounding for an estimate ("25 min", "1 h 30 min", "6 h", "3 days" - the same as Hallow Gear 1.6's Estimator.Span)
+        public static string Span(int minutes)
+        {
+            if (minutes < 55) return Math.Max(5, (int)Math.Round(minutes / 5.0) * 5) + " min";
+            if (minutes < 36 * 60)
+            {
+                if (minutes < 150) { int h = minutes / 60, m = (int)Math.Round((minutes % 60) / 10.0) * 10; if (m == 60) { h++; m = 0; } return m == 0 ? h + " h" : h + " h " + m + " min"; }
+                return (int)Math.Round(minutes / 60.0) + " h";
+            }
+            int d = (int)Math.Round(minutes / 1440.0); return d + (d == 1 ? " day" : " days");
+        }
+        // 1.27: what the chip adds after the number - the time left, only while the device is low (amber / red) and on battery; null otherwise
+        // (an older Gear, no estimate yet, or a device that's fine: the chip stays as it was)
+        public static string Left(GearChip c) { return c != null && c.Level > 0 && c.LeftMinutes.HasValue ? Span(c.LeftMinutes.Value) + " left" : null; }
+        // 1.27: one device in words, for the settings line: "PRO X 2 18% - about 40 min left", "ASTRO A50 82% (charging, full in ~40 min)"
+        public static string Words(GearChip c)
+        {
+            if (c == null) return "";
+            var t = (c.Name ?? "").Trim(); t = (t.Length > 0 ? t + " " : "") + Text(c);
+            if (c.Charging) return t + (c.FullInMinutes.HasValue ? " (charging, full in ~" + Span(c.FullInMinutes.Value) + ")" : " (charging)");
+            if (c.LeftMinutes.HasValue && !c.Full && !c.Wired) t += " - about " + Span(c.LeftMinutes.Value) + " left";
+            return t;
+        }
         // the small mark after the number: a bolt while charging / full, a plug on a cable
         public static string Mark(GearChip c) { return c == null ? null : c.Charging || c.Full ? "bolt" : c.Wired ? "plug" : null; }
         // the game hold: Gear holds its low-battery pop-up while a game runs and it shows here instead - only then

@@ -8,6 +8,8 @@ namespace HallowOverlay
 {
     public static class LiveStats
     {
+        // 1.27: "fpsSource" - "directx" (DXGI / D3D9 presents), "kernel" (the graphics kernel's: Vulkan / OpenGL), null = no FPS
+        public static string Source(string fpsSource) { return fpsSource == "DirectX" ? "directx" : fpsSource == "graphics kernel" ? "kernel" : null; }
         public static Dictionary<string, object> For(string game, Sample x, bool haveServer, string region, string host, bool hideIp)
         {
             object ping = null; string to = null;
