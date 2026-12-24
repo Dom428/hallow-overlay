@@ -22,14 +22,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Overlay")]
 [assembly: AssemblyProduct("Hallow Overlay")]
 [assembly: AssemblyDescription("A see-through stats panel over your games")]
-[assembly: AssemblyVersion("1.28.0.0")]
-[assembly: AssemblyFileVersion("1.28.0.0")]
+[assembly: AssemblyVersion("1.29.0.0")]
+[assembly: AssemblyFileVersion("1.29.0.0")]
 
 namespace HallowOverlay
 {
     public static class Program
     {
-        public const string Version = "1.28";
+        public const string Version = "1.29";
         [DllImport("kernel32.dll")] static extern bool AttachConsole(int pid);
         [DllImport("kernel32.dll")] static extern IntPtr GetStdHandle(int n);
         [STAThread]
@@ -367,7 +367,7 @@ namespace HallowOverlay
             var row = Row("Windows", wp); row.Margin = new Thickness(0, 0, 0, 8);
             foreach (var o in new[] { Tuple.Create(Look.Follow, "Follow Hallow"), Tuple.Create(Look.Light, "Light"), Tuple.Create(Look.Dark, "Dark") })
             {
-                var key = o.Item1; var c = new ToggleButton { Content = o.Item2, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(12, 5, 12, 5), IsChecked = Look.Normalize(S.ColorMode) == key };
+                var key = o.Item1; var c = new SwitchToggle { Content = o.Item2, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(12, 5, 12, 5), IsChecked = Look.Normalize(S.ColorMode) == key };
                 c.Click += (s, e) => { S.ColorMode = key; S.Save(); foreach (ToggleButton x in wp.Children) x.IsChecked = x == c; Dispatcher.BeginInvoke(new Action(ApplyAccent)); };
                 wp.Children.Add(c);
             }
@@ -923,13 +923,13 @@ namespace HallowOverlay
             var more = new Button { Content = "More", Tag = "icon", Width = 36, Height = 36, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "More: match history, benchmarks, logs, check for updates" };
             more.Click += (s, e) => { var m = MoreMenu(); m.PlacementTarget = more; m.Placement = PlacementMode.Bottom; m.IsOpen = true; };
             right.Children.Add(more);
-            var gear = new ToggleButton { Content = "Settings", Tag = "icon", Width = 36, Height = 36, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "Overlay's own settings: tray, updates, look, start with Windows" };
+            var gear = new SwitchToggle { Content = "Settings", Tag = "icon", Width = 36, Height = 36, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "Overlay's own settings: tray, updates, look, start with Windows" };
             gear.Click += (s, e) => ShowTab("general"); tabBtns["general"] = gear; right.Children.Add(gear);
             DockPanel.SetDock(right, Dock.Right); head.Children.Add(right);
             var tabs = new StackPanel { Orientation = Orientation.Horizontal };
             foreach (var t in new[] { Tuple.Create("panel", "PANEL", "Where the panel shows and how it looks"), Tuple.Create("stats", "STATS", "Which numbers it shows, their layout and when they count as in trouble"), Tuple.Create("hotkeys", "HOTKEYS", "Your own hotkeys") })
             {
-                var id = t.Item1; var b = new ToggleButton { Content = t.Item2, Style = (Style)FindResource("Tab"), ToolTip = t.Item3 };
+                var id = t.Item1; var b = new SwitchToggle { Content = t.Item2, Style = (Style)FindResource("Tab"), ToolTip = t.Item3 };
                 b.Click += (s, e) => ShowTab(id); tabBtns[id] = b; tabs.Children.Add(b);
             }
             head.Children.Add(tabs);
@@ -967,7 +967,7 @@ namespace HallowOverlay
             forBox.DropDownOpened += (s, e) => FillGames();
             forBox.SelectionChanged += (s, e) => { if (filling) return; editGame = forBox.SelectedIndex <= 0 ? null : forBox.SelectedItem as string; BuildLook(); Refresh(); };
             DockPanel.SetDock(forBox, Dock.Left); forRow.Children.Add(forBox);
-            ownBox = new CheckBox { Content = new TextBlock { Text = "Own look for this game (spot, size, stats)", TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            ownBox = new SwitchBox { Content = new TextBlock { Text = "Own look for this game (spot, size, stats)", TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             ownBox.Click += (s, e) =>
             {
                 if (editGame == null) return;
@@ -1007,7 +1007,7 @@ namespace HallowOverlay
             stats.Children.Add(Section("Game server"));
             var srv = new StackPanel();
             serverInfo = Note(ServerText(false)); serverInfo.Margin = new Thickness(0, 0, 0, 6); srv.Children.Add(serverInfo);
-            var hide = new CheckBox { Content = new TextBlock { Text = "Hide the server's IP address (for streaming) - only its region is shown", TextWrapping = TextWrapping.Wrap }, IsChecked = S.HideServerIp, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 4, 0, 0) };
+            var hide = new SwitchBox { Content = new TextBlock { Text = "Hide the server's IP address (for streaming) - only its region is shown", TextWrapping = TextWrapping.Wrap }, IsChecked = S.HideServerIp, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 4, 0, 0) };
             hide.Click += (s, e) => { S.HideServerIp = hide.IsChecked == true; S.Save(); Refresh(); };
             srv.Children.Add(hide); stats.Children.Add(Card(srv));
             // 1.22: Hallow Gear's batteries (all games)
@@ -1016,7 +1016,7 @@ namespace HallowOverlay
             var gw = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
             foreach (var o in new[] { Tuple.Create("always", "Always"), Tuple.Create("low", "Only when low"), Tuple.Create("off", "Off") })
             {
-                var key = o.Item1; var c = new ToggleButton { Content = o.Item2, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(12, 5, 12, 5), IsChecked = GearLink.Mode(S.GearChips) == key };
+                var key = o.Item1; var c = new SwitchToggle { Content = o.Item2, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(12, 5, 12, 5), IsChecked = GearLink.Mode(S.GearChips) == key };
                 c.Click += (s, e) => { S.GearChips = key; S.Save(); foreach (ToggleButton x in gw.Children) x.IsChecked = x == c; Refresh(); };
                 gw.Children.Add(c);
             }
@@ -1034,7 +1034,7 @@ namespace HallowOverlay
             var opts = new StackPanel();
             Action<string, bool, Action<bool>> sw2 = (text, on, set) =>
             {
-                var c = new CheckBox { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, IsChecked = on, Style = (Style)FindResource("Switch") };
+                var c = new SwitchBox { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, IsChecked = on, Style = (Style)FindResource("Switch") };
                 c.Click += (s, e) => { set(c.IsChecked == true); S.Save(); Refresh(); }; opts.Children.Add(c);
             };
             sw2("Only while a game is running (Steam, Battle.net, Epic, EA, Ubisoft, GOG, Riot, Xbox)", S.OnlyInGame, v => S.OnlyInGame = v);
@@ -1046,7 +1046,7 @@ namespace HallowOverlay
             gen.Children.Add(Card(opts));
             gen.Children.Add(Section("Look"));
             var lk = new StackPanel();
-            var acc = new CheckBox { Content = new TextBlock { Text = "Use the Hallow accent: the colour picked in Hallow Toolkit (warnings stay red and amber)", TextWrapping = TextWrapping.Wrap }, IsChecked = S.UseHallowAccent, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 0, 0, 10) };
+            var acc = new SwitchBox { Content = new TextBlock { Text = "Use the Hallow accent: the colour picked in Hallow Toolkit (warnings stay red and amber)", TextWrapping = TextWrapping.Wrap }, IsChecked = S.UseHallowAccent, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 0, 0, 10) };
             acc.Click += (s, e) => { S.UseHallowAccent = acc.IsChecked == true; S.Save(); Dispatcher.BeginInvoke(new Action(ApplyAccent)); };
             lk.Children.Add(acc); lk.Children.Add(LookRow());
             gen.Children.Add(Card(lk));
@@ -1095,7 +1095,7 @@ namespace HallowOverlay
                 var wp = new WrapPanel();
                 foreach (var o in opts)
                 {
-                    var key = o.Item1; var c = new ToggleButton { Content = o.Item2, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 0), IsChecked = get() == key, Padding = new Thickness(12, 5, 12, 5) };
+                    var key = o.Item1; var c = new SwitchToggle { Content = o.Item2, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 0), IsChecked = get() == key, Padding = new Thickness(12, 5, 12, 5) };
                     c.Click += (s, e) => { set(key); S.Save(); foreach (ToggleButton x in wp.Children) x.IsChecked = x == c; Refresh(); };
                     wp.Children.Add(c);
                 }
@@ -1123,7 +1123,7 @@ namespace HallowOverlay
                 foreach (var it in items)
                 {
                     var set = it.Item3;
-                    var c = new CheckBox { Content = new TextBlock { Text = it.Item1, TextWrapping = TextWrapping.Wrap }, IsChecked = it.Item2, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 4, 10, 4) };
+                    var c = new SwitchBox { Content = new TextBlock { Text = it.Item1, TextWrapping = TextWrapping.Wrap }, IsChecked = it.Item2, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 4, 10, 4) };
                     c.Click += (s, e) => { set(c.IsChecked == true); S.Save(); Refresh(); }; grid.Children.Add(c);
                 }
                 pick.Children.Add(grid);
@@ -1145,7 +1145,7 @@ namespace HallowOverlay
             };
             lay.Children.Add(le);
             lay.Children.Add(chips("Graph size", new[] { Tuple.Create("s", "Small"), Tuple.Create("m", "Medium"), Tuple.Create("l", "Large") }, () => T.GraphSize ?? "m", v => T.GraphSize = v));
-            var bad = new CheckBox { Content = new TextBlock { Text = "Only when something's wrong: a stat shows up only while it's in trouble (hot GPU, high ping or packet loss, RAM almost full, low FPS, busy CPU)", TextWrapping = TextWrapping.Wrap },
+            var bad = new SwitchBox { Content = new TextBlock { Text = "Only when something's wrong: a stat shows up only while it's in trouble (hot GPU, high ping or packet loss, RAM almost full, low FPS, busy CPU)", TextWrapping = TextWrapping.Wrap },
                 IsChecked = T.OnlyBad, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 2, 0, 0) };
             bad.Click += (s, e) => { T.OnlyBad = bad.IsChecked == true; S.Save(); Refresh(); };
             lay.Children.Add(bad);
@@ -1181,7 +1181,7 @@ namespace HallowOverlay
             bool gameSpot = editGame != null && own;
             if (gameSpot)
             {
-                var ownSpot = new CheckBox { Content = new TextBlock { Text = "Its own spot in this game (off: use my usual spot)", TextWrapping = TextWrapping.Wrap }, IsChecked = T.OwnSpot, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 0, 0, 10) };
+                var ownSpot = new SwitchBox { Content = new TextBlock { Text = "Its own spot in this game (off: use my usual spot)", TextWrapping = TextWrapping.Wrap }, IsChecked = T.OwnSpot, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 0, 0, 10) };
                 ownSpot.Click += (s, e) =>
                 {
                     if (ov.Moving) ov.EndMove("off");
@@ -1198,7 +1198,7 @@ namespace HallowOverlay
             foreach (var a in Placement.Spots)
             {
                 var key = a; var name = Placement.SpotName(a);
-                var c = new ToggleButton { Content = name, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 4, 4), Padding = new Thickness(6, 4, 6, 4), FontSize = 11.5,
+                var c = new SwitchToggle { Content = name, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 4, 4), Padding = new Thickness(6, 4, 6, 4), FontSize = 11.5,
                     IsChecked = Placement.Valid(P.Anchor) == key && P.OffX == 0 && P.OffY == 0, ToolTip = name + " of the screen" };
                 c.Click += (s, e) =>
                 {

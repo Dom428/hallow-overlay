@@ -5,6 +5,10 @@ HOW TO INSTALL
 2. Right-click the zip > Extract All
 3. Double-click INSTALL.bat (no admin needed)
 
+WHAT'S NEW IN 1.29
+- Switches, tabs and option buttons work for screen readers and other accessibility tools: flipping one saves the
+  setting or opens the page, just like a click.
+
 WHAT'S NEW IN 1.28
 - Hallow Mixer 3.31: a small "Hushed" badge on the panel while Mixer hushes everything
   but Chat, and "Hush everything but Chat" in the tray menu, the Hallow menu or a

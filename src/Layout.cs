@@ -113,7 +113,7 @@ namespace HallowOverlay
             ts.Children.Add(new TextBlock { Text = "Text size", Width = 90, VerticalAlignment = VerticalAlignment.Center });
             foreach (var o in new[] { Tuple.Create("s", "Small"), Tuple.Create("m", "Normal"), Tuple.Create("l", "Large"), Tuple.Create("xl", "Extra large") })
             {
-                var key = o.Item1; var c = new ToggleButton { Content = o.Item2, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(12, 5, 12, 5), IsChecked = (look.TextSize ?? "m") == key };
+                var key = o.Item1; var c = new SwitchToggle { Content = o.Item2, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(12, 5, 12, 5), IsChecked = (look.TextSize ?? "m") == key };
                 c.Click += (s, e) => { look.TextSize = key; foreach (ToggleButton x in ts.Children.OfType<ToggleButton>()) x.IsChecked = x == c; changed(); };
                 ts.Children.Add(c);
             }
@@ -160,7 +160,7 @@ namespace HallowOverlay
                 DockPanel.SetDock(sw, Dock.Left); row.Children.Add(sw);
                 if (info.Item3)
                 {
-                    var g = new CheckBox { Content = "Graph", IsChecked = st.Graph, Style = (Style)FindResource("Switch"), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
+                    var g = new SwitchBox { Content = "Graph", IsChecked = st.Graph, Style = (Style)FindResource("Switch"), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
                     g.Click += (s, e) => { st.Graph = g.IsChecked == true; Save(l); };
                     row.Children.Add(g);
                 }

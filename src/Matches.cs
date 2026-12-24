@@ -166,8 +166,8 @@ namespace HallowOverlay
             top.Children.Add(new TextBlock { Text = "Match history", FontSize = 16, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) });
             DockPanel.SetDock(top.Children[0], Dock.Left);
             var chips = new StackPanel { Orientation = Orientation.Horizontal };
-            cm = new ToggleButton { Content = "MATCHES", Style = (Style)FindResource("Tab"), IsChecked = true };
-            cs = new ToggleButton { Content = "SERVERS", Style = (Style)FindResource("Tab"), IsChecked = false };
+            cm = new SwitchToggle { Content = "MATCHES", Style = (Style)FindResource("Tab"), IsChecked = true };
+            cs = new SwitchToggle { Content = "SERVERS", Style = (Style)FindResource("Tab"), IsChecked = false };
             cm.Click += (s, e) => { serversView = false; cm.IsChecked = true; cs.IsChecked = false; Show2(); };
             cs.Click += (s, e) => { serversView = true; cs.IsChecked = true; cm.IsChecked = false; Show2(); };
             chips.Children.Add(cm); chips.Children.Add(cs);
