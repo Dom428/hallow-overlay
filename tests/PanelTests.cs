@@ -14,7 +14,7 @@ namespace HallowOverlay.Tests
 {
     public static partial class Run
     {
-        const string Red = "#FF6B6B", Amber = "#F0BE5A", White = "#ECE8F4";
+        const string Red = "#FF6B6B", Amber = "#F0BE5A", White = "#ECEEF1";
 
         // every element under el, depth first, in order
         static IEnumerable<DependencyObject> Walk(DependencyObject el)
@@ -227,19 +227,19 @@ namespace HallowOverlay.Tests
             string xaml; using (var st = typeof(Program).Assembly.GetManifestResourceStream("HallowOverlay.Theme.xaml")) using (var r = new StreamReader(st)) xaml = r.ReadToEnd();
             xaml = xaml.Replace("assembly=HallowOverlay", "assembly=" + typeof(Program).Assembly.GetName().Name);   // the converters live in this test exe
             var lightX = Pal.Theme(xaml, "#F07820", true); var darkX = Pal.Theme(xaml, "#F07820", false);
-            Ok(!lightX.Contains("#16121C") && lightX.Contains(Look.LBg), "light theme: the dark background is swapped");
-            Ok(darkX.Contains("#16121C") && !darkX.Contains(Look.LBg), "dark theme: unchanged");
+            Ok(!lightX.Contains("#0F1114") && lightX.Contains(Look.LBg), "light theme: the dark background is swapped");
+            Ok(darkX.Contains("#0F1114") && !darkX.Contains(Look.LBg), "dark theme: unchanged");
             Ok(XamlReader.Parse(lightX) is ResourceDictionary && XamlReader.Parse(darkX) is ResourceDictionary, "both themes are valid XAML");
             Look.IsLight = true;
             try
             {
-                Eq(Look.LText, Pal.Hex("#ECE8F4"), "light: code colours swap (text)");
+                Eq(Look.LText, Pal.Hex("#ECEEF1"), "light: code colours swap (text)");
                 var bg = ((SolidColorBrush)((Border)P(Look0(), Sample0())).Background).Color;
-                Ok(bg.R == 0x16 && bg.G == 0x12 && bg.B == 0x1C, "light mode: the in-game panel stays dark");
+                Ok(bg.R == 0x0F && bg.G == 0x11 && bg.B == 0x14, "light mode: the in-game panel stays dark");
                 Eq(White, ColourOf(P(Look0(), Sample0()), "CPU"), "light mode: panel text stays light");
             }
             finally { Look.IsLight = false; }
-            Eq("#ECE8F4", Pal.Hex("#ECE8F4"), "dark: code colours unchanged");
+            Eq("#ECEEF1", Pal.Hex("#ECEEF1"), "dark: code colours unchanged");
         }
     }
 }

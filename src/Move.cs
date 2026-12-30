@@ -99,7 +99,7 @@ namespace HallowOverlay
             var acc = Accent.Brush().Color;
             var g = new Grid { MinWidth = 150, MinHeight = 36, Cursor = Cursors.SizeAll };
             if (content != null && !empty) g.Children.Add(content);
-            else g.Children.Add(new Border { Background = new SolidColorBrush(Color.FromArgb(200, 0x16, 0x12, 0x1C)), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 8, 14, 8),
+            else g.Children.Add(new Border { Background = new SolidColorBrush(Color.FromArgb(200, 0x0F, 0x11, 0x14)), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 8, 14, 8),
                 Child = new TextBlock { Text = "Hallow Overlay", Foreground = Brushes.White, FontWeight = FontWeights.SemiBold, FontSize = 13, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
             g.Children.Add(new Rectangle { Stroke = new SolidColorBrush(acc), StrokeThickness = 2, StrokeDashArray = new DoubleCollection { 4, 2.5 }, RadiusX = 10, RadiusY = 10, Fill = new SolidColorBrush(Color.FromArgb(46, acc.R, acc.G, acc.B)) });
             return g;
@@ -303,14 +303,14 @@ namespace HallowOverlay
             doneBtn = new Button { Cursor = Cursors.Hand, Content = "Done", MinWidth = 70, Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(12, 4, 12, 4) };
             var st = Application.Current == null ? null : Application.Current.TryFindResource("Accent") as Style; if (st != null) doneBtn.Style = st;
             doneBtn.Click += (s, e) => done(); DockPanel.SetDock(doneBtn, Dock.Right); dp.Children.Add(doneBtn);
-            var ic = Icons.Make("expand", 16, new SolidColorBrush(Color.FromRgb(0xB8, 0xB0, 0xC8))); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(ic, Dock.Left); dp.Children.Add(ic);
+            var ic = Icons.Make("expand", 16, new SolidColorBrush(Color.FromRgb(0xB6, 0xBB, 0xC2))); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(ic, Dock.Left); dp.Children.Add(ic);
             var tx = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             tx.Children.Add(new TextBlock { Text = "Drag me - Enter/Esc or click Done", FontWeight = FontWeights.SemiBold, FontSize = 13, Foreground = Brushes.White });
-            tx.Children.Add(new TextBlock { Text = "Snaps to the 9 spots, the edges and the centre lines (hold Shift or Alt to place freely). Arrow keys: 1 px, Shift: 10 px.", FontSize = 11, Foreground = new SolidColorBrush(Color.FromRgb(0xB8, 0xB0, 0xC8)), TextWrapping = TextWrapping.Wrap, MaxWidth = 330 });
-            guide = new TextBlock { FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0xCF, 0xC8, 0xDC)), Margin = new Thickness(0, 3, 0, 0) }; tx.Children.Add(guide);
+            tx.Children.Add(new TextBlock { Text = "Snaps to the 9 spots, the edges and the centre lines (hold Shift or Alt to place freely). Arrow keys: 1 px, Shift: 10 px.", FontSize = 11, Foreground = new SolidColorBrush(Color.FromRgb(0xB6, 0xBB, 0xC2)), TextWrapping = TextWrapping.Wrap, MaxWidth = 330 });
+            guide = new TextBlock { FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0xC8, 0xCC, 0xD3)), Margin = new Thickness(0, 3, 0, 0) }; tx.Children.Add(guide);
             dp.Children.Add(tx);
             // 1.25: a calm dark card (it stays dark and nearly solid over any game) - a faint edge instead of an accent frame; the accent is Done
-            return new Border { Background = new SolidColorBrush(Color.FromArgb(240, 0x24, 0x1E, 0x2E)), BorderBrush = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 12, 10), Child = dp };
+            return new Border { Background = new SolidColorBrush(Color.FromArgb(240, 0x1A, 0x1D, 0x22)), BorderBrush = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 10, 12, 10), Child = dp };
         }
         public void SetGuide(string g) { guide.Text = string.IsNullOrEmpty(g) ? "" : "Snapped: " + g; guide.Visibility = string.IsNullOrEmpty(g) ? Visibility.Collapsed : Visibility.Visible; }
         public Rect WindowRect() { OverlayWindow.RECT r; if (hwnd == IntPtr.Zero || !GetWindowRect(hwnd, out r)) return Rect.Empty; return new Rect(r.left, r.top, r.right - r.left, r.bottom - r.top); }

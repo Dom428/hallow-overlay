@@ -22,14 +22,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Overlay")]
 [assembly: AssemblyProduct("Hallow Overlay")]
 [assembly: AssemblyDescription("A see-through stats panel over your games")]
-[assembly: AssemblyVersion("1.29.0.0")]
-[assembly: AssemblyFileVersion("1.29.0.0")]
+[assembly: AssemblyVersion("1.30.0.0")]
+[assembly: AssemblyFileVersion("1.30.0.0")]
 
 namespace HallowOverlay
 {
     public static class Program
     {
-        public const string Version = "1.29";
+        public const string Version = "1.30";
         [DllImport("kernel32.dll")] static extern bool AttachConsole(int pid);
         [DllImport("kernel32.dll")] static extern IntPtr GetStdHandle(int n);
         [STAThread]
@@ -118,7 +118,7 @@ namespace HallowOverlay
             grid.Children.Add(new System.Windows.Shapes.Path { Data = line, Stroke = B("#A98BE0"), StrokeThickness = Math.Max(1, 1.3 * k), StrokeLineJoin = PenLineJoin.Round });
             grid.Children.Add(new System.Windows.Shapes.Path { Data = red, Stroke = B("#FF6B6B"), StrokeThickness = Math.Max(1.5, 2 * k) });
             var labels = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6 * k, 0, 0, 0) };
-            labels.Children.Add(new TextBlock { Text = GraphLabel(med), FontSize = 10 * k, Foreground = B("#8F88A0") });
+            labels.Children.Add(new TextBlock { Text = GraphLabel(med), FontSize = 10 * k, Foreground = B("#8F959F") });
             if (low1 > 0) labels.Children.Add(new TextBlock { Text = GraphLowLabel(low1), FontSize = 10 * k, Foreground = B("#F0BE5A") });
             var sp = new StackPanel { Orientation = Orientation.Horizontal }; sp.Children.Add(grid); sp.Children.Add(labels);
             return sp;
@@ -137,13 +137,13 @@ namespace HallowOverlay
             foreach (var c in gear)
             {
                 if (c == null || (onlyBad && c.Level == 0)) continue;
-                var col = c.Level == 2 ? "#FF6B6B" : c.Level == 1 ? "#F0BE5A" : "#ECE8F4";
+                var col = c.Level == 2 ? "#FF6B6B" : c.Level == 1 ? "#F0BE5A" : "#ECEEF1";
                 var tint = c.Level == 2 ? Color.FromArgb(56, 0xFF, 0x6B, 0x6B) : c.Level == 1 ? Color.FromArgb(48, 0xF0, 0xBE, 0x5A) : Color.FromArgb(22, 255, 255, 255);
                 var sp = new StackPanel { Orientation = Orientation.Horizontal };
                 var ic = Icons.Make(GearLink.Icon(c.Kind), 11 * k * tf, B(c.Level == 0 ? "#A98BE0" : col)); ic.Margin = new Thickness(0, 0, 5 * k, 0); ic.VerticalAlignment = VerticalAlignment.Center; sp.Children.Add(ic);
                 sp.Children.Add(new TextBlock { Text = GearLink.Text(c), FontSize = 12 * k * tf, FontWeight = FontWeights.SemiBold, Foreground = B(col), VerticalAlignment = VerticalAlignment.Center });
                 var mark = GearLink.Mark(c);
-                if (mark != null) { var mk = Icons.Make(mark, 9 * k * tf, B(mark == "bolt" ? "#6ED28C" : "#B8B0C8")); mk.Margin = new Thickness(3 * k, 0, 0, 0); mk.VerticalAlignment = VerticalAlignment.Center; sp.Children.Add(mk); }
+                if (mark != null) { var mk = Icons.Make(mark, 9 * k * tf, B(mark == "bolt" ? "#6ED28C" : "#B6BBC2")); mk.Margin = new Thickness(3 * k, 0, 0, 0); mk.VerticalAlignment = VerticalAlignment.Center; sp.Children.Add(mk); }
                 var left = GearLink.Left(c);   // 1.27: Hallow Gear 1.6's estimate on a low chip ("40 min left")
                 if (left != null) sp.Children.Add(new TextBlock { Text = left, FontSize = 11 * k * tf, Foreground = B(col), Opacity = 0.85, Margin = new Thickness(6 * k, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Tag = "left" });
                 var pill = new Border { Background = new SolidColorBrush(tint), CornerRadius = new CornerRadius(7 * k), Padding = new Thickness(6 * k, 1 * k, 7 * k, 1 * k), Margin = group.Children.Count == 0 ? new Thickness(0) : stack ? new Thickness(0, 4 * k, 0, 0) : new Thickness(5 * k, 0, 0, 0), Child = sp, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left };
@@ -157,7 +157,7 @@ namespace HallowOverlay
         {
             var sp = new StackPanel { Orientation = Orientation.Horizontal };
             var ic = Icons.Make("volume-xmark", 11 * k, B("#C9B6F2")); ic.Margin = new Thickness(0, 0, 6 * k, 0); ic.VerticalAlignment = VerticalAlignment.Center; sp.Children.Add(ic);
-            sp.Children.Add(new TextBlock { Text = HushedText, FontSize = 12 * k, FontWeight = FontWeights.SemiBold, Foreground = B("#ECE8F4"), VerticalAlignment = VerticalAlignment.Center });
+            sp.Children.Add(new TextBlock { Text = HushedText, FontSize = 12 * k, FontWeight = FontWeights.SemiBold, Foreground = B("#ECEEF1"), VerticalAlignment = VerticalAlignment.Center });
             return new Border { Background = new SolidColorBrush(Color.FromArgb(70, 0xA9, 0x8B, 0xE0)), CornerRadius = new CornerRadius(7 * k), Padding = new Thickness(8 * k, 2 * k, 9 * k, 2 * k), Child = sp, Tag = "hushed",
                 VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Margin = row ? new Thickness(0, 0, 10 * k, 0) : new Thickness(0, 0, 0, 6 * k) };
         }
@@ -174,7 +174,7 @@ namespace HallowOverlay
                 if (bad && level == 0) return;
                 var st = styles.FirstOrDefault(z => z.Id == id);
                 var own = st != null && st.Color != null ? st.Color : null;
-                var col = level == 2 ? "#FF6B6B" : level == 1 ? "#F0BE5A" : own ?? "#ECE8F4";
+                var col = level == 2 ? "#FF6B6B" : level == 1 ? "#F0BE5A" : own ?? "#ECEEF1";
                 var lbl = st != null && st.Label != null ? st.Label : label;
                 if (id == "fps" && st != null && st.Label != null) value = value.Replace(" FPS", "");
                 var sp = new StackPanel { Orientation = Orientation.Horizontal, Margin = s.Row ? new Thickness(0, 0, 14 * k, 0) : new Thickness(0, 1, 0, 1) };
@@ -274,7 +274,7 @@ namespace HallowOverlay
             if (outer.Children.Count == 0) return new Border();
             var a = (byte)(Math.Max(0.2, Math.Min(1, s.Opacity)) * 255);
             // 1.25: the same dark backdrop (readable over any game, never fully clear) with a fainter edge instead of a frame
-            return new Border { Background = new SolidColorBrush(Color.FromArgb(a, 0x16, 0x12, 0x1C)), BorderBrush = new SolidColorBrush(Color.FromArgb((byte)(a / 5), 255, 255, 255)), BorderThickness = new Thickness(1),
+            return new Border { Background = new SolidColorBrush(Color.FromArgb(a, 0x0F, 0x11, 0x14)), BorderBrush = new SolidColorBrush(Color.FromArgb((byte)(a / 5), 255, 255, 255)), BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(10 * k), Padding = new Thickness(12 * k, 8 * k, 0, 8 * k), Child = new Border { Padding = new Thickness(0, 0, s.Row ? 0 : 12 * k, 0), Child = outer } };
         }
     }
@@ -866,15 +866,15 @@ namespace HallowOverlay
         static UIElement Fit(FrameworkElement el) { return new Viewbox { Child = el, StretchDirection = StretchDirection.DownOnly, Stretch = Stretch.Uniform }; }   // the preview shrinks a wide panel to fit
 
         // ================================================================ settings window
-        // 1.25 (Hallow Hub 2.28 look): a top bar with text tabs - PANEL (where it shows and how it looks), STATS (which numbers, the
-        // layout, the limits, the server, Gear) and HOTKEYS - then "..." (match history, benchmarks, logs, updates) and the gear (Overlay's
-        // own options) on the right. The preview sits over PANEL and STATS; a slim line at the bottom says what the overlay is doing.
-        string tab = "panel"; ScrollViewer scroller; FrameworkElement stageHost; StackPanel statsHost;
+        // 1.30 (Graphite): an icon bar on the left - Panel (where it shows and how it looks), Stats (which numbers, the layout, the
+        // limits, the server, Gear) and Hotkeys - then "..." (match history, benchmarks, logs, updates) and the gear (Overlay's own
+        // options) at its bottom. The preview sits over Panel and Stats; a slim line at the bottom says what the overlay is doing.
+        string tab = "panel"; ScrollViewer scroller; FrameworkElement stageHost; StackPanel statsHost; TextBlock pageTitle;
         readonly Dictionary<string, FrameworkElement> pages = new Dictionary<string, FrameworkElement>();
         readonly Dictionary<string, ToggleButton> tabBtns = new Dictionary<string, ToggleButton>();
 
         // a card (a slightly lighter surface, no line), a small UPPERCASE section label over it, a muted note
-        Border Card(UIElement child) { return new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 22), Child = child }; }
+        Border Card(UIElement child) { return new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 22), Child = child }; }
         TextBlock Section(string text) { return new TextBlock { Text = text.ToUpperInvariant(), FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(2, 0, 0, 8) }; }
         TextBlock Note(string text) { return new TextBlock { Text = text, Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap }; }
         // a row in a card: its name on the left, the control after it
@@ -890,6 +890,7 @@ namespace HallowOverlay
             tab = id;
             foreach (var p in pages) p.Value.Visibility = p.Key == id ? Visibility.Visible : Visibility.Collapsed;
             foreach (var t in tabBtns) t.Value.IsChecked = t.Key == id;
+            if (pageTitle != null) pageTitle.Text = tabBtns[id].Content as string;
             if (stageHost != null) stageHost.Visibility = id == "panel" || id == "stats" ? Visibility.Visible : Visibility.Collapsed;
             if (scroller != null) scroller.ScrollToTop();
         }
@@ -911,38 +912,29 @@ namespace HallowOverlay
         {
             pages.Clear(); tabBtns.Clear();
             var root = new DockPanel();
-            // ---- top bar: the name, the tabs; "..." and the gear on the right
-            var topLine = new Border { BorderBrush = B("#2A2333"), BorderThickness = new Thickness(0, 0, 0, 1) }; DockPanel.SetDock(topLine, Dock.Top);
-            var head = new DockPanel { Margin = new Thickness(20, 0, 14, 0) };
-            var title = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
-            try { title.Children.Add(new Image { Source = AppIcon(), Width = 24, Height = 24, Margin = new Thickness(0, 0, 9, 0) }); } catch { }
-            title.Children.Add(new TextBlock { Text = "HALLOW", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = Accent.Ink(), VerticalAlignment = VerticalAlignment.Center });
-            title.Children.Add(new TextBlock { Text = " OVERLAY", FontSize = 16, FontWeight = FontWeights.Light, VerticalAlignment = VerticalAlignment.Center });
-            DockPanel.SetDock(title, Dock.Left); head.Children.Add(title);
-            var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            var more = new Button { Content = "More", Tag = "icon", Width = 36, Height = 36, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "More: match history, benchmarks, logs, check for updates" };
-            more.Click += (s, e) => { var m = MoreMenu(); m.PlacementTarget = more; m.Placement = PlacementMode.Bottom; m.IsOpen = true; };
-            right.Children.Add(more);
-            var gear = new SwitchToggle { Content = "Settings", Tag = "icon", Width = 36, Height = 36, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "Overlay's own settings: tray, updates, look, start with Windows" };
-            gear.Click += (s, e) => ShowTab("general"); tabBtns["general"] = gear; right.Children.Add(gear);
-            DockPanel.SetDock(right, Dock.Right); head.Children.Add(right);
-            var tabs = new StackPanel { Orientation = Orientation.Horizontal };
-            foreach (var t in new[] { Tuple.Create("panel", "PANEL", "Where the panel shows and how it looks"), Tuple.Create("stats", "STATS", "Which numbers it shows, their layout and when they count as in trouble"), Tuple.Create("hotkeys", "HOTKEYS", "Your own hotkeys") })
+            // ---- 1.30 (Graphite): the pages as icons in a bar on the left (Rail.cs); "..." and the gear at its bottom
+            ImageSource appIcon = null; try { appIcon = AppIcon(); } catch { }
+            var rail = new Rail(appIcon, "Hallow Overlay " + Program.Version); DockPanel.SetDock(rail, Dock.Left);
+            foreach (var t in new[] { Tuple.Create("panel", "Panel", "display", "where it shows and how it looks"), Tuple.Create("stats", "Stats", "gauge-high", "which numbers it shows, their layout and when they count as in trouble"), Tuple.Create("hotkeys", "Hotkeys", "keyboard", "your own hotkeys") })
             {
-                var id = t.Item1; var b = new SwitchToggle { Content = t.Item2, Style = (Style)FindResource("Tab"), ToolTip = t.Item3 };
-                b.Click += (s, e) => ShowTab(id); tabBtns[id] = b; tabs.Children.Add(b);
+                var id = t.Item1; var b = new RailButton(t.Item2, t.Item3, t.Item2 + ": " + t.Item4);
+                b.Click += (s, e) => ShowTab(id); tabBtns[id] = b; rail.Pages.Children.Add(b);
             }
-            head.Children.Add(tabs);
-            topLine.Child = head; root.Children.Add(topLine);
+            var more = new RailButton("More", "ellipsis", "More: match history, benchmarks, logs, check for updates");
+            more.Click += (s, e) => { var m = MoreMenu(); m.PlacementTarget = more; m.Placement = PlacementMode.Right; m.Closed += (s2, e2) => more.IsChecked = false; more.IsChecked = true; m.IsOpen = true; };
+            var gear = new RailButton("Settings", "gear", "Overlay's own settings: tray, updates, look, start with Windows");
+            gear.Click += (s, e) => ShowTab("general"); tabBtns["general"] = gear;
+            rail.End.Children.Add(more); rail.End.Children.Add(gear);
+            root.Children.Add(rail);
             // ---- slim status line: what the overlay is doing now (amber for exclusive fullscreen) and the version
-            var status = new Border { Background = (Brush)FindResource("Panel"), Padding = new Thickness(20, 6, 20, 7) }; DockPanel.SetDock(status, Dock.Bottom);
+            var status = new Border { Padding = new Thickness(24, 7, 24, 9) }; DockPanel.SetDock(status, Dock.Bottom);
             var sd = new DockPanel();
             var ver = new TextBlock { Text = "Hallow Overlay " + Program.Version, Foreground = (Brush)FindResource("Muted"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 0, 0) };
             DockPanel.SetDock(ver, Dock.Right); sd.Children.Add(ver);
             state = new TextBlock { Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
             sd.Children.Add(state); status.Child = sd; root.Children.Add(status);
             // ---- an update that's waiting (any page)
-            updateRow = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 10, 12, 10), Margin = new Thickness(24, 16, 24, 0), Visibility = Visibility.Collapsed };
+            updateRow = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(16, 10, 12, 10), Margin = new Thickness(24, 16, 24, 0), Visibility = Visibility.Collapsed };
             DockPanel.SetDock(updateRow, Dock.Top);
             var ur = new DockPanel(); updateBtn = new Button { Style = (Style)FindResource("Accent"), MinWidth = 120 }; DockPanel.SetDock(updateBtn, Dock.Right);
             updateBtn.Click += (s, e) => InstallUpdate(); ur.Children.Add(updateBtn);
@@ -950,10 +942,11 @@ namespace HallowOverlay
             updateText = new TextBlock { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) }; ur.Children.Add(updateText);
             updateRow.Child = ur; root.Children.Add(updateRow);
 
-            var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 8), MaxWidth = 900 };
+            var sp = new StackPanel { Margin = new Thickness(24, 18, 24, 8), MaxWidth = 900 };
+            pageTitle = new TextBlock { FontSize = 20, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 14) }; sp.Children.Add(pageTitle);
             // ---- the preview on a made-up game background, and which look is being edited (PANEL and STATS)
             var top = new StackPanel { Margin = new Thickness(0, 0, 0, 22) };
-            var stage = new Border { Height = 150, CornerRadius = new CornerRadius(10), ClipToBounds = true };
+            var stage = new Border { Height = 150, CornerRadius = new CornerRadius(16), ClipToBounds = true };
             var bgb = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
             bgb.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#3A5A40"), 0)); bgb.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#24303F"), 0.6)); bgb.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#5A3A2A"), 1));
             stage.Background = bgb;
@@ -1293,7 +1286,6 @@ namespace HallowOverlay
 
         void BuildHotkeys(StackPanel sp)
         {
-            sp.Children.Add(Section("Hotkeys"));
             var card = new StackPanel();
             var intro = Note("Click a box and press the keys you want (Esc cancels). They work everywhere, in games too."); intro.Margin = new Thickness(0, 0, 0, 12); card.Children.Add(intro);
             foreach (var a in HotkeySet.Actions)

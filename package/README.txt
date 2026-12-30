@@ -5,6 +5,12 @@ HOW TO INSTALL
 2. Right-click the zip > Extract All
 3. Double-click INSTALL.bat (no admin needed)
 
+WHAT'S NEW IN 1.30
+- A new look: neutral black or clean white, rounder corners, the pages as icons in a
+  slim bar on the left (hover for the name).
+- The in-game panel keeps its size, place, colours and settings; its dark backdrop is
+  a neutral black now.
+
 WHAT'S NEW IN 1.29
 - Switches, tabs and option buttons work for screen readers and other accessibility tools: flipping one saves the
   setting or opens the page, just like a click.

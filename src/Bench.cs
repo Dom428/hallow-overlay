@@ -64,16 +64,16 @@ namespace HallowOverlay
             Directory.CreateDirectory(folder); var path = System.IO.Path.Combine(folder, BaseName() + ".png");
             Func<string, SolidColorBrush> B = h => new SolidColorBrush((Color)ColorConverter.ConvertFromString(h));
             double W = 1200, H = 640, cx = 60, cy = 150, cw = W - 90, ch = H - cy - 50;
-            var c = new Canvas { Width = W, Height = H, Background = B("#16121C") };
+            var c = new Canvas { Width = W, Height = H, Background = B("#0F1114") };
             Action<string, double, double, double, string, FontWeight> text = (s, x, y, size, col, w) => { var tb = new TextBlock { Text = s, FontSize = size, Foreground = B(col), FontFamily = new FontFamily("Segoe UI"), FontWeight = w }; Canvas.SetLeft(tb, x); Canvas.SetTop(tb, y); c.Children.Add(tb); };
             text((Game ?? "Game") + "  -  benchmark", 28, 18, 26, Accent.Hex, FontWeights.Bold);
-            text(Start.ToString("dddd d MMMM yyyy, HH:mm", CultureInfo.CurrentCulture) + "  -  " + Seconds.ToString("0.0") + " s, " + Frames + " frames (" + Source + ")", 30, 56, 14, "#8F88A0", FontWeights.Normal);
+            text(Start.ToString("dddd d MMMM yyyy, HH:mm", CultureInfo.CurrentCulture) + "  -  " + Seconds.ToString("0.0") + " s, " + Frames + " frames (" + Source + ")", 30, 56, 14, "#8F959F", FontWeights.Normal);
             var cells = new[] { Tuple.Create("Average", AvgFps.ToString("0") + " fps"), Tuple.Create("1% low", Low1 >= 0 ? Low1.ToString("0") + " fps" : "-"), Tuple.Create("0.1% low", Low01 >= 0 ? Low01.ToString("0") + " fps" : "-"),
                 Tuple.Create("Frame time p50 / p99", P50.ToString("0.0") + " / " + P99.ToString("0.0") + " ms"), Tuple.Create("p99.9 / max", P999.ToString("0.0") + " / " + MaxMs.ToString("0.0") + " ms"), Tuple.Create("Stutters", Stutters.ToString()) };
-            for (int i = 0; i < cells.Length; i++) { text(cells[i].Item1, 30 + i * 192, 88, 12, "#8F88A0", FontWeights.Normal); text(cells[i].Item2, 30 + i * 192, 106, 19, "#ECE8F4", FontWeights.SemiBold); }
+            for (int i = 0; i < cells.Length; i++) { text(cells[i].Item1, 30 + i * 192, 88, 12, "#8F959F", FontWeights.Normal); text(cells[i].Item2, 30 + i * 192, 106, 19, "#ECEEF1", FontWeights.SemiBold); }
             double top = Math.Max(P999 * 1.3, P50 * 3); top = Math.Ceiling(top / 20) * 20;
-            c.Children.Add(new Rectangle { Width = cw, Height = ch, Fill = B("#1C1724"), Stroke = B("#3A3248") }); Canvas.SetLeft(c.Children[c.Children.Count - 1], cx); Canvas.SetTop(c.Children[c.Children.Count - 1], cy);
-            for (int g = 0; g <= 4; g++) { var v = top * g / 4; var y = cy + ch - v / top * ch; text(v.ToString("0") + " ms", 8, y - 9, 11, "#8F88A0", FontWeights.Normal); var gl = new Line { X1 = cx, X2 = cx + cw, Y1 = y, Y2 = y, Stroke = B("#2C2536") }; c.Children.Add(gl); }
+            c.Children.Add(new Rectangle { Width = cw, Height = ch, Fill = B("#121417"), Stroke = B("#292E35") }); Canvas.SetLeft(c.Children[c.Children.Count - 1], cx); Canvas.SetTop(c.Children[c.Children.Count - 1], cy);
+            for (int g = 0; g <= 4; g++) { var v = top * g / 4; var y = cy + ch - v / top * ch; text(v.ToString("0") + " ms", 8, y - 9, 11, "#8F959F", FontWeights.Normal); var gl = new Line { X1 = cx, X2 = cx + cw, Y1 = y, Y2 = y, Stroke = B("#292D32") }; c.Children.Add(gl); }
             int cols = (int)cw; var mx = new double[cols];
             for (int i = 0; i < Ms.Count; i++) { int k = (int)((long)i * cols / Ms.Count); if (Ms[i] > mx[k]) mx[k] = Ms[i]; }
             var geo = new StreamGeometry(); var spikes = new StreamGeometry(); double spike = Math.Max(P50 * 2, P50 + 4);
@@ -89,7 +89,7 @@ namespace HallowOverlay
             c.Children.Add(new System.Windows.Shapes.Path { Data = spikes, Stroke = B("#FF6B6B"), StrokeThickness = 1.5 });
             Action<double, string, string> mark = (v, label, col) => { var y = cy + ch - Math.Min(v, top) / top * ch; c.Children.Add(new Line { X1 = cx, X2 = cx + cw, Y1 = y, Y2 = y, Stroke = B(col), StrokeDashArray = new DoubleCollection { 4, 3 } }); text(label, cx + cw - 110, y - 17, 11, col, FontWeights.SemiBold); };
             mark(P50, "p50 " + P50.ToString("0.0") + " ms", "#22C55E"); mark(P99, "p99 " + P99.ToString("0.0") + " ms", "#F0BE5A");
-            text("frame times over " + Seconds.ToString("0") + " s - red: stutters (over twice the typical frame time)  -  Hallow Overlay " + Program.Version, cx, cy + ch + 12, 11, "#8F88A0", FontWeights.Normal);
+            text("frame times over " + Seconds.ToString("0") + " s - red: stutters (over twice the typical frame time)  -  Hallow Overlay " + Program.Version, cx, cy + ch + 12, 11, "#8F959F", FontWeights.Normal);
             c.Measure(new Size(W, H)); c.Arrange(new Rect(0, 0, W, H)); c.UpdateLayout();
             var bmp = new RenderTargetBitmap((int)W, (int)H, 96, 96, PixelFormats.Pbgra32); bmp.Render(c);
             var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(bmp)); using (var f = File.Create(path)) enc.Save(f);

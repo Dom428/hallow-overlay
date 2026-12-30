@@ -123,7 +123,7 @@ namespace HallowOverlay
             head.Children.Add(ts);
             dock.Children.Add(head);
             rows = new StackPanel();
-            dock.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(6), Child = new ScrollViewer { Content = rows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
+            dock.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(6), Child = new ScrollViewer { Content = rows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
             Content = dock;
             Fill();
         }
@@ -136,7 +136,7 @@ namespace HallowOverlay
             {
                 var st = l[i]; var info = Stats.All.First(a => a.Item1 == st.Id); int idx = i;
                 var row = new DockPanel();
-                var box = new Border { Background = Brushes.Transparent, CornerRadius = new CornerRadius(8), Padding = new Thickness(6, 5, 10, 5), Child = row, MinHeight = 42 };
+                var box = new Border { Background = Brushes.Transparent, CornerRadius = new CornerRadius(12), Padding = new Thickness(6, 5, 10, 5), Child = row, MinHeight = 42 };
                 box.MouseEnter += (s, e) => box.Background = (Brush)FindResource("PanelHi"); box.MouseLeave += (s, e) => box.Background = Brushes.Transparent;
                 Func<string, bool, Button> arrow = (t, en) => new Button { Content = t, Style = (Style)FindResource("Ghost"), Width = 28, Height = 28, Padding = new Thickness(0), Margin = new Thickness(0, 0, 2, 0), IsEnabled = en, FontSize = 10, VerticalAlignment = VerticalAlignment.Center, ToolTip = t == "▲" ? "Move up" : "Move down" };
                 var up = arrow("▲", i > 0); var dn = arrow("▼", i < l.Count - 1);
@@ -151,9 +151,9 @@ namespace HallowOverlay
                 {
                     var cc = col; bool on = st.Color == cc;
                     var dot = new Border { Width = 18, Height = 18, CornerRadius = new CornerRadius(9), Margin = new Thickness(0, 0, 5, 0), Cursor = Cursors.Hand, ToolTip = cc == null ? "Normal colour" : cc,
-                        Background = cc == null ? (Brush)B("#3A3248") : new SolidColorBrush(Look.C(cc)),   // the panel's real colour, in light mode too
-                        BorderThickness = new Thickness(on ? 2 : 1), BorderBrush = on ? (Brush)FindResource("Text") : B("#3A3248") };   // 1.25: the picked one gets a ring in the text colour
-                    if (cc == null) dot.Child = new TextBlock { Text = "A", FontSize = 10, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Foreground = B("#ECE8F4") };
+                        Background = cc == null ? (Brush)B("#292E35") : new SolidColorBrush(Look.C(cc)),   // the panel's real colour, in light mode too
+                        BorderThickness = new Thickness(on ? 2 : 1), BorderBrush = on ? (Brush)FindResource("Text") : B("#292E35") };   // 1.25: the picked one gets a ring in the text colour
+                    if (cc == null) dot.Child = new TextBlock { Text = "A", FontSize = 10, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Foreground = B("#ECEEF1") };
                     dot.MouseLeftButtonUp += (s, e) => { st.Color = cc; Save(l); Fill(); };
                     sw.Children.Add(dot);
                 }

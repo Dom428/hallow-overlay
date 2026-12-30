@@ -77,6 +77,7 @@ namespace HallowOverlay.Tests
                 Suite("where the FPS comes from (1.27)", FpsSourceTests);
                 Suite("hallow mixer 3.31 hush: badge, reply, quick action (1.28)", HushTests);
                 Suite("hallow clips 1.18 replay line (1.28)", ClipsReplayTests);
+                Suite("the icon bar (1.30)", RailTests);
             }
             if (link) Suite("test copy over the family pipe", TestCopy);
             try { Directory.Delete(Dir, true); } catch { }
